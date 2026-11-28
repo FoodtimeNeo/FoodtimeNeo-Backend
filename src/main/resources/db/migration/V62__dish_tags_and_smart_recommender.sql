@@ -91,7 +91,7 @@ flags AS (
         (dish_txt ~ '(清炒|白灼|清蒸|蒸蛋|水煮菜|沙拉|轻食|鸡胸|低脂|减脂|荞麦|粗粮|杂粮|燕麦|玉米|紫薯|南瓜|冬瓜|西兰花|菌|菇|清炖|清汤|小白菜|青菜|粥|豆浆|凉拌黄瓜)') AS has_healthy,
         (dish_txt ~ '(辣|麻|香锅|冒菜|水煮|毛血旺|剁椒|酸辣|口水|藤椒|泡椒|红油|干锅|川|湘|麻辣|尖椒|小米椒|辣椒)') AS is_spicy,
         (dish_txt ~ '(红烧|卤|干锅|香锅|回锅|梅菜|鱼香|宫保|糖醋|酱爆|酱烧|照烧|黑椒|咖喱|黄焖|孜然|铁板|麻婆|肉燥|肥肠|把子肉|酸菜|重口)') AS is_savory
-    FROM src
+    FROM raw_cats
 ),
 derived AS (
     SELECT id, 'rice' AS tag_code FROM flags WHERE is_rice
