@@ -51,18 +51,32 @@ WITH src AS (
     SELECT
         d.id,
         btrim(COALESCE(d.name, '')) AS dish_name,
-        COALESCE(d.name, '') || ' ' || COALESCE(d.description, '') || ' ' || COALESCE(s.name, '') AS full_txt,
+        btrim(COALESCE(s.name, '')) AS stall_name,
         COALESCE(d.name, '') || ' ' || COALESCE(d.description, '') AS dish_txt
     FROM foodtime.dishes d
     JOIN foodtime.stalls s ON s.id = d.stall_id
 ),
+raw_cats AS (
+    SELECT
+        id, dish_name, stall_name, dish_txt,
+        (dish_txt ~ '(米饭|盖浇|盖饭|拌饭|煲仔|炒饭|卤肉饭|咖喱饭|烩饭|套餐饭|丼|石锅拌饭|烤肉饭|鸡排饭|鸡腿饭|猪脚饭|焖饭|焗饭|烤盘饭|木桶饭)' OR dish_name ~ '饭($|[（(])') AS d_rice,
+        (dish_txt ~ '(面|粉|拉面|刀削|米线|馄饨|饺子|抄手|河粉|牛河|炒河|肠粉|宽粉|油泼|板面|热干面|炸酱面|牛肉面|酸辣粉|螺蛳粉|粉丝|乌冬|意面|凉皮)') AS d_noodle,
+        (dish_txt ~ '(汉堡|披萨|意面|牛排|薯条|鸡排|三明治|沙拉|轻食|热狗|炸鸡|帕尼尼|卷饼|吐司|焗饭|咖喱|可乐鸡|鸡米花|鸡块|上校鸡)') AS d_western,
+        (dish_txt ~ '(粥|饼|包子|肉包|菜包|小笼|生煎|馒头|花卷|油条|豆浆|汤圆|煎饼|手抓饼|肉夹馍|烧麦|锅贴|油饼|鸡蛋灌饼|发糕|豆花|豆腐脑)') AS d_breakfast,
+        (stall_name ~ '(米饭|盖浇|盖饭|拌饭|煲仔|炒饭|卤肉饭|咖喱饭|烩饭|套餐饭|丼|石锅拌饭|烤肉饭|鸡排饭|鸡腿饭|猪脚饭|焖饭|焗饭|烤盘饭|木桶饭)') AS s_rice,
+        (stall_name ~ '(面|粉|拉面|刀削|米线|馄饨|饺子|抄手|河粉|牛河|炒河|肠粉|宽粉|油泼|板面|热干面|炸酱面|牛肉面|酸辣粉|螺蛳粉|粉丝|乌冬|意面|凉皮)') AS s_noodle,
+        (stall_name ~ '(汉堡|披萨|意面|牛排|薯条|鸡排|三明治|沙拉|轻食|热狗|炸鸡|帕尼尼|卷饼|吐司|焗饭|咖喱|可乐鸡|鸡米花|鸡块|上校鸡)') AS s_western,
+        (stall_name ~ '(粥|饼|包子|肉包|菜包|小笼|生煎|馒头|花卷|油条|豆浆|汤圆|煎饼|手抓饼|肉夹馍|烧麦|锅贴|油饼|鸡蛋灌饼|发糕|豆花|豆腐脑)') AS s_breakfast,
+        (dish_name ~ '(炒|炖|清蒸|红烧|水煮|干锅|凉拌|糖醋|宫保|鱼香)') AS is_home_entree
+    FROM src
+),
 flags AS (
     SELECT
         id,
-        (full_txt ~ '(米饭|盖浇|盖饭|拌饭|煲仔|炒饭|卤肉饭|咖喱饭|烩饭|套餐饭|丼|石锅拌饭|烤肉饭|鸡排饭|鸡腿饭|猪脚饭|焖饭|焗饭|烤盘饭|木桶饭)' OR dish_name ~ '饭($|[（(])') AS is_rice,
-        (full_txt ~ '(面|粉|拉面|刀削|米线|馄饨|饺子|抄手|河粉|宽粉|油泼|板面|热干面|炸酱面|牛肉面|酸辣粉|螺蛳粉|粉丝|乌冬|意面)') AS is_noodle,
-        (full_txt ~ '(汉堡|披萨|意面|牛排|薯条|鸡排|三明治|沙拉|轻食|热狗|炸鸡|帕尼尼|卷饼|吐司|焗饭|咖喱|可乐鸡|鸡米花|鸡块|上校鸡)') AS is_western,
-        (full_txt ~ '(粥|饼|包子|肉包|菜包|小笼|生煎|馒头|花卷|油条|豆浆|汤圆|煎饼|手抓饼|肉夹馍|烧麦|锅贴|油饼|鸡蛋灌饼|发糕|豆花|豆腐脑)') AS is_breakfast,
+        (d_rice OR (NOT (d_rice OR d_noodle OR d_western OR d_breakfast) AND NOT is_home_entree AND s_rice AND NOT (s_noodle OR s_western OR s_breakfast))) AS is_rice,
+        (d_noodle OR (NOT (d_rice OR d_noodle OR d_western OR d_breakfast) AND NOT is_home_entree AND s_noodle AND NOT (s_rice OR s_western OR s_breakfast))) AS is_noodle,
+        (d_western OR (NOT (d_rice OR d_noodle OR d_western OR d_breakfast) AND NOT is_home_entree AND s_western AND NOT (s_rice OR s_noodle OR s_breakfast))) AS is_western,
+        (d_breakfast OR (NOT (d_rice OR d_noodle OR d_western OR d_breakfast) AND NOT is_home_entree AND s_breakfast AND NOT (s_rice OR s_noodle OR s_western))) AS is_breakfast,
         (dish_txt ~ '(鱼香肉丝|猪|排骨|五花|里脊|肉丝|肉片|回锅|梅菜|东坡|红烧肉|肘子|猪脚|猪蹄|肥肠|肚丝|叉烧|卤肉|小酥肉|肉末|肉沫|狮子头|锅包肉|古老肉|咕噜肉|培根|火腿|腊肉|香肠|肉燥|大排|肉丸|丸子|肉夹馍|肉包|鲜肉|杀猪菜|把子肉)') AS is_pork,
         (dish_txt ~ '(鸡|鸭|鹅|翅|鸡腿|鸭腿|鸡排|鸡柳|鸡块|鸡米花|鸡胸|奥尔良|黄焖|宫保|辣子鸡|口水鸡|白斩鸡|大盘鸡|照烧鸡|椒麻鸡|烤鸭)') AS is_poultry,
         (dish_txt ~ '(牛|羊|肥牛|牛腩|牛肉|牛柳|牛排|羊杂|羊肉|孜然羊|肥羊)') AS is_beef_lamb,

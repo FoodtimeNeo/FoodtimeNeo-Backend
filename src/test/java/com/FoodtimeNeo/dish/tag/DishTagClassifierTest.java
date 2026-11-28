@@ -56,6 +56,21 @@ class DishTagClassifierTest {
     }
 
     @Test
+    void prioritizesDishCategoryOverStallNameAndOnlyInheritsSingleSpecialtyStall() {
+        // 干炒牛河 in a mixed fried-rice/grilled-fish stall should be noodle, NOT rice
+        assertThat(DishTagClassifier.classify("干炒牛河", "", "云南菌菇炒饭·烤鱼"))
+                .contains("noodle", "beef_lamb", "stir_fried")
+                .doesNotContain("rice");
+        // Home stir-fry in a mixed stall should stay home_dish, NOT inherit rice
+        assertThat(DishTagClassifier.classify("外婆菜炒鸡蛋", "", "云南菌菇炒饭·烤鱼"))
+                .contains("home_dish", "stir_fried")
+                .doesNotContain("rice");
+        // Ambiguous item in a single-specialty bibimbap stall inherits rice
+        assertThat(DishTagClassifier.classify("香汁肥牛", "", "玖灵猫土豆泥拌饭"))
+                .contains("rice", "beef_lamb");
+    }
+
+    @Test
     void catalogRejectsUnknownTagsAndDeduplicatesInCanonicalOrder() {
         assertThat(DishTagCatalog.normalizeCodes(List.of("spicy", "rice", "RICE")))
                 .containsExactly("rice", "spicy");
