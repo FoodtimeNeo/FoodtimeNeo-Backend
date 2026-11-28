@@ -4,10 +4,13 @@ import com.FoodtimeNeo.admin.dto.*;
 import com.FoodtimeNeo.admin.mapper.CatalogAdminStore;
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
+import com.FoodtimeNeo.dish.tag.DishTagCatalog;
+import com.FoodtimeNeo.dish.tag.DishTagService;
 import com.FoodtimeNeo.media.service.ImageStorageService;
 import com.FoodtimeNeo.admin.dto.AdminReviewResponse;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -21,7 +24,18 @@ import java.util.*;
 public class CatalogAdminService {
     private final CatalogAdminStore catalog;
     private final ImageStorageService images;
-    public CatalogAdminService(CatalogAdminStore catalog, ImageStorageService images) { this.catalog = catalog; this.images = images; }
+    private final DishTagService dishTags;
+
+    public CatalogAdminService(CatalogAdminStore catalog, ImageStorageService images) {
+        this(catalog, images, null);
+    }
+
+    @Autowired
+    public CatalogAdminService(CatalogAdminStore catalog, ImageStorageService images, DishTagService dishTags) {
+        this.catalog = catalog;
+        this.images = images;
+        this.dishTags = dishTags;
+    }
     @Transactional(isolation = Isolation.REPEATABLE_READ,readOnly = true)
     public PageResponse<AdminCatalogResponse> list(UserProfile actor,String type,UUID parent,PageRequest page) {
         guard(actor); type(type); return PageResponse.of(catalog.page(type,parent,page.size(),page.offset()),catalog.count(type,parent),page);
@@ -31,6 +45,9 @@ public class CatalogAdminService {
     public AdminCatalogResponse save(UserProfile actor,String type,UUID id,@Valid CatalogEditRequest body) {
         guard(actor); type(type);
         if (type.equals("dishes") && body.priceUnit()!=null) com.FoodtimeNeo.pricehistory.PriceUnit.require(body.priceUnit());
+        if (type.equals("dishes") && body.tags() != null && !Boolean.TRUE.equals(body.resetAutoTags())) {
+            DishTagCatalog.normalizeCodes(body.tags());
+        }
         if (!type.equals("dishes") && body.name().length() > 100) throw bad("名称不能超过100字");
         boolean create = id == null;
         AdminCatalogResponse old = create ? null : existing(type,id,true);
@@ -43,7 +60,8 @@ public class CatalogAdminService {
         String coverImage = body.coverImageUrl() == null || body.coverImageUrl().isBlank() ? null : body.coverImageUrl().strip();
         CatalogEditRequest normalized = new CatalogEditRequest(body.parentId(), body.name(), body.description(),
                 body.price(), coverImage, body.status(), body.sortOrder(), body.priceUnit(),
-                body.latitude(), body.longitude(), body.clearCoordinates(), body.expectedRevision());
+                body.latitude(), body.longitude(), body.clearCoordinates(), body.expectedRevision(),
+                body.tags(), body.resetAutoTags());
         if (!type.equals("dishes") && coverImage != null
                 && (create || !Objects.equals(old.coverImageUrl(), coverImage))) images.requireOwnedReference(coverImage, actor.id());
         String status = body.status() == null ? create ? "active" : old.status() : body.status();
@@ -70,6 +88,15 @@ public class CatalogAdminService {
         if (create) id = UUID.randomUUID();
         try { catalog.save(type,id,parent,normalized,status,sort,latitude,longitude,create); }
         catch (DuplicateKeyException conflict) { throw new BusinessException("CATALOG_CONFLICT","同一食堂已有同名档口",HttpStatus.CONFLICT); }
+        if (type.equals("dishes") && dishTags != null) {
+            if (Boolean.TRUE.equals(body.resetAutoTags())) {
+                dishTags.syncAutoTags(id, body.name().strip(), body.description(), parent, true);
+            } else if (body.tags() != null) {
+                dishTags.saveAdminTags(id, body.tags());
+            } else {
+                dishTags.syncAutoTags(id, body.name().strip(), body.description(), parent, false);
+            }
+        }
         return existing(type,id,false);
     }
     @Transactional(isolation = Isolation.REPEATABLE_READ,readOnly = true)

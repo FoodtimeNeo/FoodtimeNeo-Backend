@@ -1,5 +1,6 @@
 package com.FoodtimeNeo.moderation.mapper;
 
+import com.FoodtimeNeo.dish.tag.DishTagClassifier;
 import com.FoodtimeNeo.moderation.dto.*;
 import com.FoodtimeNeo.review.service.ReviewAccessService;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -168,6 +169,15 @@ public class ModerationStore {
         jdbc.update("INSERT INTO foodtime.dishes(id,stall_id,name,description,price) VALUES (?, ?, ?, ?, ?)", id, item.targetId(), item.name(), item.content(), price);
         jdbc.update("INSERT INTO foodtime.dish_images(id,dish_id,uploaded_by_user_id,image_url,status,reviewed_by_user_id,reviewed_at,review_reason) VALUES (?, ?, ?, ?, 'approved', ?, now(), ?)",
                 UUID.randomUUID(), id, item.userId(), item.imageUrl(),moderator,reason);
+        List<String> stalls = jdbc.query("SELECT name FROM foodtime.stalls WHERE id = ?", (r, n) -> r.getString(1), item.targetId());
+        String stallName = stalls.isEmpty() ? "" : stalls.get(0);
+        for (String tag : DishTagClassifier.classify(item.name(), item.content(), stallName)) {
+            jdbc.update("""
+                    INSERT INTO foodtime.dish_tag_assignments (dish_id, tag_code, source)
+                    VALUES (?, ?, 'auto')
+                    ON CONFLICT (dish_id, tag_code) DO NOTHING
+                    """, id, tag);
+        }
         return id;
     }
 

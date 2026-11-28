@@ -113,4 +113,4 @@ java -jar target/foodtime-neo-backend.jar
 
 HTTP入口统一位于 `src/main/java/com/FoodtimeNeo/api`，业务逻辑按 `auth`、`user`、`dish` 领域组织。注册需邮箱验证码，登录使用Redis会话和HttpOnly Cookie，默认7天到期。邮件配置模板为 [config/mail.example.yml](config/mail.example.yml)，正式配置填写与启用方式见 [邮箱验证码](docs/api/auth/email-verification.md#邮箱配置)。
 
-统一搜索：菜品按档口分组，笔记支持关联食堂筛选；紧凑布局、横滑续载及距离配置见 [统一搜索](docs/modules/unified-search.md)。真实食堂坐标待采集，本版包含上述统一搜索功能。
+统一搜索：菜品按档口分组，笔记支持关联食堂筛选；紧凑布局、横滑续载及距离配置见 [统一搜索](docs/modules/unified-search.md)。V62 新增多维菜品标签、单份预算筛选与高自由度精准选餐推荐，详见 [精准选餐与多维标签](docs/modules/smart-recommender.md)。真实食堂坐标待采集，本版包含上述统一搜索与精准选餐功能。

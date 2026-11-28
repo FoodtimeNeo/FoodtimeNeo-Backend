@@ -8,4 +8,4 @@ import java.util.UUID;
 public record SearchRequest(String q, List<UUID> diningHallIds, BigDecimal minPrice,
         BigDecimal maxPrice, BigDecimal minRating, String sort, String type,
         Double latitude, Double longitude, UUID stallId, Integer page, Integer size,
-        Integer previewSize) { }
+        Integer previewSize, Boolean portionOnly, List<String> tags, List<String> excludeTags) { }
