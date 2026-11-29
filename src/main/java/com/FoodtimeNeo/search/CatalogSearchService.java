@@ -3,18 +3,26 @@ package com.FoodtimeNeo.search;
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.dish.service.DishSearchService;
+import com.FoodtimeNeo.dish.tag.DishTagCatalog;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.namedparam.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import java.math.BigDecimal;
+import java.sql.Array;
 import java.util.*;
 
 /** Groups and their bounded previews share one database snapshot; no per-card requests. */
 @Service
 public class CatalogSearchService {
     public record Dish(UUID id, String name, BigDecimal price, String priceUnit, String imageUrl,
-            BigDecimal averageScore, long reviewCount) { }
+            BigDecimal averageScore, long reviewCount, List<String> tags) {
+        public Dish { tags = tags == null ? List.of() : List.copyOf(tags); }
+        public Dish(UUID id, String name, BigDecimal price, String priceUnit, String imageUrl,
+                BigDecimal averageScore, long reviewCount) {
+            this(id, name, price, priceUnit, imageUrl, averageScore, reviewCount, List.of());
+        }
+    }
     public record Stall(UUID id, String name, UUID diningHallId, String diningHallName, String imageUrl,
             BigDecimal averageScore, long reviewCount, Double distanceMeters, long matchCount, List<Dish> dishes) { }
     private final NamedParameterJdbcTemplate jdbc;
@@ -27,6 +35,14 @@ public class CatalogSearchService {
         String sort = request.sort() == null ? "relevance" : request.sort();
         var query = DishSearchService.normalize(request.q(), request.diningHallIds(), request.minPrice(),
                 request.maxPrice(), request.minRating(), sort.equals("distance") ? "relevance" : sort);
+        var includeTags = DishTagCatalog.normalizeCodes(request.tags());
+        var excludeTags = DishTagCatalog.normalizeCodes(request.excludeTags());
+        for (String tag : includeTags) {
+            if (excludeTags.contains(tag)) {
+                throw new BusinessException("VALIDATION_ERROR",
+                        "不能同时选择并排除同一标签：" + DishTagCatalog.labelOf(tag), HttpStatus.BAD_REQUEST);
+            }
+        }
         var distances = locations.distances(request.latitude(), request.longitude());
         if (sort.equals("distance") && request.latitude() == null)
             throw new BusinessException("LOCATION_REQUIRED", "请先获取当前位置", HttpStatus.BAD_REQUEST);
@@ -38,14 +54,31 @@ public class CatalogSearchService {
             points.append(" UNION ALL SELECT :hall").append(index).append("::uuid, :distance").append(index).append("::double precision");
             params.addValue("hall" + index, entry.getKey()).addValue("distance" + index, entry.getValue()); index++;
         }
-        String where = "";
+        StringBuilder where = new StringBuilder();
         if (!query.diningHallIds().isEmpty()) {
-            where += " AND h.id IN (:halls)"; params.addValue("halls", query.diningHallIds());
+            where.append(" AND h.id IN (:halls)"); params.addValue("halls", query.diningHallIds());
         }
-        if (request.stallId() != null) { where += " AND s.id=:stall"; params.addValue("stall", request.stallId()); }
-        if (query.minPrice() != null) where += " AND (d.price IS NULL OR d.price>=:min)";
-        if (query.maxPrice() != null) where += " AND (d.price IS NULL OR d.price<=:max)";
-        if (query.minRating() != null) where += " AND (r.average_score IS NULL OR r.average_score>=:rating)";
+        if (request.stallId() != null) { where.append(" AND s.id=:stall"); params.addValue("stall", request.stallId()); }
+        boolean portionOnly = Boolean.TRUE.equals(request.portionOnly());
+        if (portionOnly) {
+            where.append(" AND d.price IS NOT NULL AND d.price_unit IN ('serving','bowl')");
+            if (query.minPrice() != null) where.append(" AND d.price>=:min");
+            if (query.maxPrice() != null) where.append(" AND d.price<=:max");
+        } else {
+            if (query.minPrice() != null) where.append(" AND (d.price IS NULL OR d.price>=:min)");
+            if (query.maxPrice() != null) where.append(" AND (d.price IS NULL OR d.price<=:max)");
+        }
+        if (query.minRating() != null) where.append(" AND (r.average_score IS NULL OR r.average_score>=:rating)");
+        int dimIndex = 0;
+        for (var dimTags : DishTagCatalog.groupByDimension(includeTags).values()) {
+            String paramName = "incDim" + dimIndex++;
+            where.append(" AND EXISTS (SELECT 1 FROM foodtime.dish_tag_assignments ta WHERE ta.dish_id=d.id AND ta.tag_code IN (:").append(paramName).append("))");
+            params.addValue(paramName, dimTags);
+        }
+        if (!excludeTags.isEmpty()) {
+            where.append(" AND NOT EXISTS (SELECT 1 FROM foodtime.dish_tag_assignments ta WHERE ta.dish_id=d.id AND ta.tag_code IN (:excTags))");
+            params.addValue("excTags", excludeTags);
+        }
         String cte = "WITH positions AS (" + points + "), matches AS (" + """
             SELECT d.id,d.name,d.price,d.price_unit,s.id stall_id,s.name stall_name,s.cover_image_url stall_image,
               h.id hall_id,h.name hall_name,r.average_score,COALESCE(r.review_count,0) review_count,
@@ -71,13 +104,31 @@ public class CatalogSearchService {
         };
         return new Spec(cte, params, order);
     }
+    private static List<String> readTags(java.sql.ResultSet row) throws java.sql.SQLException {
+        Array arr = row.getArray("tags");
+        if (arr == null) return List.of();
+        Object raw = arr.getArray();
+        if (raw instanceof String[] strings) return List.of(strings);
+        if (raw instanceof Object[] objs) {
+            List<String> list = new ArrayList<>(objs.length);
+            for (Object o : objs) if (o != null) list.add(o.toString());
+            return List.copyOf(list);
+        }
+        return List.of();
+    }
     private static Dish dish(java.sql.ResultSet row) throws java.sql.SQLException {
         return new Dish(row.getObject("id", UUID.class), row.getString("name"), row.getBigDecimal("price"),
-                row.getString("price_unit"), row.getString("image_url"), row.getBigDecimal("average_score"), row.getLong("review_count"));
+                row.getString("price_unit"), row.getString("image_url"), row.getBigDecimal("average_score"),
+                row.getLong("review_count"), readTags(row));
     }
     private static final String IMAGE = """
         LEFT JOIN LATERAL (SELECT image_url FROM foodtime.dish_images WHERE dish_id=m.id AND status='approved'
             ORDER BY created_at DESC,id LIMIT 1) image ON true
+        """;
+    private static final String TAGS_COL = """
+        ,COALESCE((SELECT array_agg(ta.tag_code ORDER BY dt.sort_order, ta.tag_code)
+            FROM foodtime.dish_tag_assignments ta JOIN foodtime.dish_tags dt ON dt.code=ta.tag_code
+            WHERE ta.dish_id=m.id), ARRAY[]::text[]) AS tags
         """;
     @com.FoodtimeNeo.catalog.cache.CatalogQuery
     @Transactional(isolation = Isolation.REPEATABLE_READ, readOnly = true)
@@ -102,7 +153,8 @@ public class CatalogSearchService {
             var byId = new LinkedHashMap<UUID, Stall>(); groups.forEach(group -> byId.put(group.id(), group));
             params.addValue("ids", byId.keySet());
             jdbc.query(spec.cte() + ", preview AS (SELECT *,row_number() OVER(PARTITION BY stall_id ORDER BY "
-                    + spec.order() + ") preview_rank FROM matches WHERE stall_id IN (:ids)) SELECT m.*,image.image_url FROM preview m "
+                    + spec.order() + ") preview_rank FROM matches WHERE stall_id IN (:ids)) SELECT m.*,image.image_url"
+                    + TAGS_COL + " FROM preview m "
                     + IMAGE + " WHERE m.preview_rank<=:preview ORDER BY m.stall_id,m.preview_rank", params,
                     (org.springframework.jdbc.core.RowCallbackHandler) row -> byId.get(row.getObject("stall_id", UUID.class)).dishes().add(dish(row)));
         }
@@ -116,7 +168,7 @@ public class CatalogSearchService {
         var page = new PageRequest(request.page() == null ? 1 : request.page(), request.size() == null ? 20 : request.size());
         var params = spec.params().addValue("limit", page.size()).addValue("offset", page.offset());
         long total = jdbc.queryForObject(spec.cte() + "SELECT count(*) FROM matches", params, Long.class);
-        var items = jdbc.query(spec.cte() + "SELECT m.*,image.image_url FROM matches m " + IMAGE
+        var items = jdbc.query(spec.cte() + "SELECT m.*,image.image_url" + TAGS_COL + " FROM matches m " + IMAGE
                 + " ORDER BY " + spec.order().replace("id", "m.id") + " LIMIT :limit OFFSET :offset", params, (row, n) -> dish(row));
         return PageResponse.of(items, total, page);
     }

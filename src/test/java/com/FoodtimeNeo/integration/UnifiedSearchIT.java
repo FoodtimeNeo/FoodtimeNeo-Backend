@@ -97,6 +97,51 @@ class UnifiedSearchIT extends IntegrationApiSupport {
         jdbc.update("UPDATE foodtime.dishes SET status='inactive' WHERE id=?",locatedDish);
         assertThat(body(browser.call("POST","/api/v1/search/notes/query",Map.of("q",key,"diningHallIds",List.of(UUID.fromString("10000000-0000-0000-0000-000000000001"))))).path("data").path("total").asInt()).isZero();
     }
+    @Test void supportsPortionOnlyBudgetMultiDimensionTagsAndExclusions() throws Exception {
+        UUID bowl = addDishWithUnit(stall, key + "-牛肉面", "12.00", "bowl", List.of("noodle", "beef_lamb", "stewed"));
+        UUID serving = addDishWithUnit(stall, key + "-清蒸鸡饭", "14.00", "serving", List.of("rice", "poultry", "steamed", "healthy"));
+        addDishWithUnit(stall, key + "-免费汤", "0.00", "bowl", List.of("home_dish", "healthy"));
+        addDishWithUnit(stall, key + "-称重牛肉", "6.00", "100g", List.of("home_dish", "beef_lamb"));
+        addDishWithUnit(stall, key + "-未标单位面", "10.00", "unspecified", List.of("noodle", "beef_lamb"));
+        addDishWithUnit(stall, key + "-辣鸡饭", "13.00", "serving", List.of("rice", "poultry", "spicy"));
+        addDishWithUnit(stall, key + "-未知价鸡饭", null, "serving", List.of("rice", "poultry"));
+
+        var browser = login(owner);
+        var portionResp = browser.call("GET", "/api/v1/search/stalls?q=" + key + "&maxPrice=15&portionOnly=true", null);
+        assertThat(portionResp.statusCode()).isEqualTo(200);
+        var portionDishes = body(portionResp).path("data").path("items").get(0).path("dishes");
+        // Matches: 牛肉面, 清蒸鸡饭, 免费汤, 辣鸡饭 (4 portion dishes <=15; excludes 100g, unspecified, null price)
+        assertThat(portionDishes.size()).isEqualTo(4);
+
+        var taggedResp = browser.call("POST", "/api/v1/search/stalls/query", Map.of(
+                "q", key,
+                "maxPrice", 15,
+                "portionOnly", true,
+                "tags", List.of("rice", "noodle", "poultry", "beef_lamb"),
+                "excludeTags", List.of("spicy")));
+        assertThat(taggedResp.statusCode()).isEqualTo(200);
+        var taggedDishes = body(taggedResp).path("data").path("items").get(0).path("dishes");
+        assertThat(taggedDishes.size()).isEqualTo(2);
+        List<String> ids = List.of(taggedDishes.get(0).path("id").asString(), taggedDishes.get(1).path("id").asString());
+        assertThat(ids).containsExactlyInAnyOrder(bowl.toString(), serving.toString());
+        assertThat(taggedDishes.get(0).path("tags").isArray()).isTrue();
+        assertThat(taggedDishes.get(0).path("tags").size()).isGreaterThan(0);
+
+        // Contradictory tags rejected with 400
+        assertThat(browser.call("POST", "/api/v1/search/stalls/query",
+                Map.of("tags", List.of("spicy"), "excludeTags", List.of("spicy"))).statusCode()).isEqualTo(400);
+    }
+
+    private UUID addDishWithUnit(UUID target, String name, String price, String unit, List<String> tags) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO foodtime.dishes(id,stall_id,name,price,price_unit) VALUES(?,?,?,?,?)",
+                id, target, name, price == null ? null : new java.math.BigDecimal(price), unit);
+        for (String tag : tags) {
+            jdbc.update("INSERT INTO foodtime.dish_tag_assignments(dish_id,tag_code,source) VALUES(?,?,'admin')", id, tag);
+        }
+        return id;
+    }
+
     @Test void rejectsUnboundedInvalidOrUnauthenticatedQueries() throws Exception {
         var browser=login(owner);
         assertThat(new Browser().call("POST","/api/v1/search/stalls/query",Map.of()).statusCode()).isEqualTo(403);

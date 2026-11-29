@@ -13,7 +13,18 @@ public class CatalogAdminStore {
     private static final RowMapper<AdminCatalogResponse> ROW = (r,n) -> new AdminCatalogResponse(
             r.getObject("id",UUID.class),r.getObject("parent_id",UUID.class),r.getString("name"),r.getString("description"),
             r.getBigDecimal("price"),r.getString("cover_image_url"),r.getString("status"),r.getObject("sort_order",Integer.class),r.getLong("revision"),r.getString("price_unit"),
-            r.getBigDecimal("latitude"),r.getBigDecimal("longitude"));
+            r.getBigDecimal("latitude"),r.getBigDecimal("longitude"),readTags(r),r.getBoolean("tags_customized"));
+    private static List<String> readTags(java.sql.ResultSet result) throws java.sql.SQLException {
+        java.sql.Array column = result.getArray("tags");
+        if (column == null) return List.of();
+        Object raw = column.getArray();
+        if (!(raw instanceof Object[] items)) return List.of();
+        List<String> out = new ArrayList<>(items.length);
+        for (Object item : items) {
+            if (item != null) out.add(item.toString());
+        }
+        return out;
+    }
     public CatalogAdminStore(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     public List<AdminCatalogResponse> page(String type, UUID parent, int size, long offset) {
@@ -81,7 +92,10 @@ public class CatalogAdminStore {
         String cover = type.equals("dishes") ? "(SELECT image_url FROM foodtime.dish_images WHERE dish_id = t.id AND status = 'approved' ORDER BY created_at DESC,id ASC LIMIT 1)" : "t.cover_image_url";
         String sort = type.equals("dishes") ? "NULL::integer" : "t.sort_order";
         String coords = type.equals("dining-halls") ? "t.latitude,t.longitude" : "NULL::numeric AS latitude,NULL::numeric AS longitude";
-        return "SELECT t.id," + parent + " AS parent_id,t.name,t.description," + price + " AS price," + (type.equals("dishes") ? "t.price_unit" : "NULL::text") + " AS price_unit," + cover + " AS cover_image_url,t.status," + sort + " AS sort_order,t.revision," + coords + " FROM " + table(type) + " t";
+        String tags = type.equals("dishes")
+                ? "COALESCE((SELECT array_agg(a.tag_code ORDER BY dt.sort_order ASC, a.tag_code ASC) FROM foodtime.dish_tag_assignments a JOIN foodtime.dish_tags dt ON dt.code = a.tag_code WHERE a.dish_id = t.id), ARRAY[]::text[]) AS tags,t.tags_customized AS tags_customized"
+                : "ARRAY[]::text[] AS tags,false AS tags_customized";
+        return "SELECT t.id," + parent + " AS parent_id,t.name,t.description," + price + " AS price," + (type.equals("dishes") ? "t.price_unit" : "NULL::text") + " AS price_unit," + cover + " AS cover_image_url,t.status," + sort + " AS sort_order,t.revision," + coords + "," + tags + " FROM " + table(type) + " t";
     }
     private String parentColumn(String type) { return type.equals("stalls") ? "dining_hall_id" : "stall_id"; }
     private String table(String type) {
