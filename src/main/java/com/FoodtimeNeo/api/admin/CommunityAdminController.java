@@ -25,9 +25,9 @@ public class CommunityAdminController {
     @GetMapping("/posts")
     @Operation(summary = "社区动态审核队列", description = "按状态分页，附AI分诊结论；AI自动过的只出现在approved里")
     public ApiResponse<PageResponse<ModerationItem>> queue(HttpServletRequest request,
-            @RequestParam(defaultValue = "pending") String status,
+            @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size) {
-        return ApiResponse.success(moderation.queue(current(request), status, new PageRequest(page, size)));
+        return ApiResponse.success(moderation.queue(current(request), status == null ? "pending" : status, new PageRequest(page, size)));
     }
 
     @PostMapping("/posts/{id}")
@@ -40,9 +40,9 @@ public class CommunityAdminController {
     @GetMapping("/comments")
     @Operation(summary = "社区评论审核队列", description = "按状态分页，附AI分诊结论")
     public ApiResponse<PageResponse<ModerationItem>> commentQueue(HttpServletRequest request,
-            @RequestParam(defaultValue = "pending") String status,
+            @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size) {
-        return ApiResponse.success(moderation.queueComments(current(request), status, new PageRequest(page, size)));
+        return ApiResponse.success(moderation.queueComments(current(request), status == null ? "pending" : status, new PageRequest(page, size)));
     }
 
     @PostMapping("/comments/{id}")
