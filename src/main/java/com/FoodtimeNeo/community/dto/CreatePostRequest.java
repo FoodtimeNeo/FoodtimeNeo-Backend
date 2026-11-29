@@ -1,19 +1,22 @@
 package com.FoodtimeNeo.community.dto;
 
 import com.FoodtimeNeo.common.api.MediaReference;
+import com.FoodtimeNeo.common.json.StrictJsonDeserializers;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import java.util.List;
 import java.util.UUID;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record CreatePostRequest(
         @NotBlank(message = "标题不能为空") @Size(max=50,message="标题最多50字") String title,
-        @NotNull(message="请提供发布请求编号") UUID clientRequestId,
+        @NotNull(message="请提供发布请求编号")
+        @JsonDeserialize(using = StrictJsonDeserializers.StrictUuid.class) UUID clientRequestId,
         @NotBlank(message="正文不能为空")
         @Size(min = 1, max = 2000, message = "正文长度须在1到2000字之间")
         @Schema(description = "动态正文，纯文本", maxLength = 2000)
@@ -25,9 +28,9 @@ public record CreatePostRequest(
              @Pattern(regexp = MediaReference.PATTERN, message = MediaReference.MESSAGE) String> imageUrls,
 
         @Schema(description = "转发来源动态ID；原创不填", nullable = true)
-        UUID repostOfId,
+        @JsonDeserialize(using = StrictJsonDeserializers.StrictUuid.class) UUID repostOfId,
         @Schema(description = "可选关联菜品ID", nullable = true)
-        UUID dishId) {
+        @JsonDeserialize(using = StrictJsonDeserializers.StrictUuid.class) UUID dishId) {
 
     public CreatePostRequest {
         title = title == null ? null : title.strip();
