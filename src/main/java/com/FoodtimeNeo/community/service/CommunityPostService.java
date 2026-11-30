@@ -73,6 +73,9 @@ public class CommunityPostService {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public CursorPageResponse<CommunityPostResponse> feedCursor(UUID viewerId, int size, String cursor,
                                                                  UUID authorId, boolean following, String query) {
+        if (size < 1 || size > 50) {
+            throw new BusinessException("VALIDATION_ERROR", "每页条数必须在1到50之间", HttpStatus.BAD_REQUEST);
+        }
         String keyword = query.strip();
         if (keyword.length() > 50) {
             throw new BusinessException("VALIDATION_ERROR", "食记关键词最多50个字符", HttpStatus.BAD_REQUEST);
@@ -80,7 +83,6 @@ public class CommunityPostService {
         if (authorId != null) author(authorId);
         String scope = authorId != null ? "author:" + authorId : following ? "following:" + viewerId : "feed";
         if (!keyword.isEmpty()) scope += ":" + UUID.nameUUIDFromBytes(keyword.getBytes(StandardCharsets.UTF_8));
-        size = Math.max(1, Math.min(100, size));
         var rows = new java.util.ArrayList<>(posts.feedAfter(viewerId, size + 1,
                 CommunityCursor.parse(cursor, scope), authorId, following, keyword));
         boolean more = rows.size() > size;

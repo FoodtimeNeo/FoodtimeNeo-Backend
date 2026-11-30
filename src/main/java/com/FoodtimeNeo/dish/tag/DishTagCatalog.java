@@ -33,7 +33,7 @@ public final class DishTagCatalog {
             new DishTag("cold_braised", "凉拌/卤", "method", "做法", 260),
             new DishTag("healthy", "健康清淡", "style", "饮食偏向", 310),
             new DishTag("spicy", "香辣/麻辣", "style", "饮食偏向", 320),
-            new DishTag("savory", "下饭重口", "style", "饮食偏向", 330));
+            new DishTag("savory", "下饭", "style", "饮食偏向", 330));
 
     private static final Map<String, DishTag> BY_CODE;
     static {

@@ -69,6 +69,7 @@ public class ModerationService {
         }
         if (!item.status().equals("pending")) throw new BusinessException("ALREADY_REVIEWED", "此提交已审核", HttpStatus.CONFLICT);
         String reason = request.reason() == null ? null : request.reason().strip();
+        if (reason != null && reason.length() > 500) throw bad("审核原因不能超过500字");
         if (request.action().equals("reject") && (reason == null || reason.isBlank())) throw bad("请填写驳回原因");
         BigDecimal price = item.price();
         if (request.action().equals("approve") && type.equals("dish")) {
