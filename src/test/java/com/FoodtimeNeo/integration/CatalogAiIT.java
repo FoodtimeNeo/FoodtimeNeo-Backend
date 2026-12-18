@@ -2,7 +2,7 @@ package com.FoodtimeNeo.integration;
 
 import com.FoodtimeNeo.ai.dto.AiVerdict;
 import com.FoodtimeNeo.ai.service.*;
-import com.FoodtimeNeo.moderation.mapper.ModerationStore;
+import com.FoodtimeNeo.moderation.store.ModerationStore;
 import com.FoodtimeNeo.moderation.service.ModerationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

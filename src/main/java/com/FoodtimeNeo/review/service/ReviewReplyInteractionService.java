@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
+import com.FoodtimeNeo.review.store.ReviewReplyInteractionStore;
+import com.FoodtimeNeo.review.store.ReviewReplyStore;
 
 @Service
 public class ReviewReplyInteractionService {

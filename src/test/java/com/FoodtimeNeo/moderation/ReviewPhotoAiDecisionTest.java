@@ -1,17 +1,17 @@
 package com.FoodtimeNeo.moderation;
 
 import com.FoodtimeNeo.ai.dto.AiVerdict;
-import com.FoodtimeNeo.ai.mapper.AiModerationStore;
-import com.FoodtimeNeo.community.mapper.CommunityStore;
+import com.FoodtimeNeo.ai.store.AiModerationStore;
+import com.FoodtimeNeo.community.store.CommunityStore;
 import com.FoodtimeNeo.community.service.CommunityNotificationService;
 import com.FoodtimeNeo.ai.AiTriageProperties;
 import com.FoodtimeNeo.moderation.dto.ModerationItem;
-import com.FoodtimeNeo.moderation.mapper.ModerationStore;
+import com.FoodtimeNeo.moderation.store.ModerationStore;
 import com.FoodtimeNeo.moderation.service.ModerationService;
 import com.FoodtimeNeo.review.mapper.PublishedReviewMapper;
 import com.FoodtimeNeo.review.service.ReviewAccessService;
 import com.FoodtimeNeo.submission.mapper.CatalogSubmissionMapper;
-import com.FoodtimeNeo.venue.VenueReviewService;
+import com.FoodtimeNeo.venue.service.VenueReviewService;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 import java.util.List;

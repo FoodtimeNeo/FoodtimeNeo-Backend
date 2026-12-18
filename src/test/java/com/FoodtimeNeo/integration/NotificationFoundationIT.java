@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.integration;
 
-import com.FoodtimeNeo.notification.NotificationCategory;
-import com.FoodtimeNeo.notification.NotificationPublisher;
+import com.FoodtimeNeo.notification.model.NotificationCategory;
+import com.FoodtimeNeo.notification.service.NotificationPublisher;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

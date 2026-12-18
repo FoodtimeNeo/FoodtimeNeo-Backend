@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.api.recommendation;
 
 import com.FoodtimeNeo.common.api.ApiResponse;
-import com.FoodtimeNeo.recommendation.DailyRecommendationService;
+import com.FoodtimeNeo.recommendation.service.DailyRecommendationService;
 import com.FoodtimeNeo.recommendation.dto.DailyRecommendationResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

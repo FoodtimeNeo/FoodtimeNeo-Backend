@@ -1,9 +1,9 @@
 package com.FoodtimeNeo.ai.service;
 
 import com.FoodtimeNeo.ai.dto.AiVerdict;
-import com.FoodtimeNeo.ai.mapper.AiModerationStore;
+import com.FoodtimeNeo.ai.store.AiModerationStore;
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.community.mapper.CommunityStore;
+import com.FoodtimeNeo.community.store.CommunityStore;
 import com.FoodtimeNeo.ai.AiTriageProperties;
 import com.FoodtimeNeo.ai.SingleModerationProperties;
 import com.FoodtimeNeo.media.service.ImageStorageService;
@@ -44,14 +44,14 @@ public class AiTriageService {
     private final AiTriageProperties properties;
     private final SingleModerationProperties single;
     private final SingleKeyModerationProvider singleKey;
-    private final com.FoodtimeNeo.venue.VenueReviewService venues;
+    private final com.FoodtimeNeo.venue.service.VenueReviewService venues;
 
     public AiTriageService(AiModerationStore store, OpenAiCompatibleProvider openai, FakeAiProvider fake,
                            ImageStorageService images, ModerationService moderation, CommunityStore community,
                            @org.springframework.beans.factory.annotation.Qualifier("aiTriageExecutor")
                            java.util.concurrent.Executor triageExecutor,
                            AiModelRouter models, AiTriageProperties properties,
-                           SingleModerationProperties single, SingleKeyModerationProvider singleKey, com.FoodtimeNeo.venue.VenueReviewService venues) {
+                           SingleModerationProperties single, SingleKeyModerationProvider singleKey, com.FoodtimeNeo.venue.service.VenueReviewService venues) {
         this.store = store; this.openai = openai; this.fake = fake;
         this.images = images; this.moderation = moderation; this.community = community;
         this.triageExecutor = triageExecutor; this.models = models; this.properties = properties;
@@ -153,7 +153,7 @@ public class AiTriageService {
     private void diagnoseAsync(SubmissionDiagnoseEvent event) {
         try {
             AiProvider provider = pick();
-            if (com.FoodtimeNeo.venue.VenueReviewService.isType(event.type())) {
+            if (com.FoodtimeNeo.venue.service.VenueReviewService.isType(event.type())) {
                 venues.pending(1,event.submissionId()).stream().findFirst().ifPresent(item->diagnoseVenue(provider,item));
             } else if ("review".equals(event.type())) {
                 store.pendingReview(event.submissionId()).ifPresent(item -> diagnosePendingReview(provider, item));
@@ -177,7 +177,7 @@ public class AiTriageService {
         }
     }
 
-    private int diagnoseVenue(AiProvider provider,com.FoodtimeNeo.venue.VenueModels.Pending item) {
+    private int diagnoseVenue(AiProvider provider,com.FoodtimeNeo.venue.dto.VenueModels.Pending item) {
         AiVerdict verdict=item.type().endsWith("-reply")?diagnoseCommunityText(provider,item.content()):diagnoseReview(provider,item.rating(),item.content());
         return venues.recordVerdict(item,verdict);
     }

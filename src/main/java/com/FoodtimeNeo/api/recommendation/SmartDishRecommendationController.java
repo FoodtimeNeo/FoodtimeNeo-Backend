@@ -3,7 +3,7 @@ package com.FoodtimeNeo.api.recommendation;
 import com.FoodtimeNeo.auth.security.SessionAuthenticationService;
 import com.FoodtimeNeo.common.api.ApiResponse;
 import com.FoodtimeNeo.common.web.EndpointRateLimiter;
-import com.FoodtimeNeo.recommendation.SmartDishRecommendationService;
+import com.FoodtimeNeo.recommendation.service.SmartDishRecommendationService;
 import com.FoodtimeNeo.recommendation.dto.SmartDishRecommendRequest;
 import com.FoodtimeNeo.recommendation.dto.SmartDishRecommendResponse;
 import com.FoodtimeNeo.user.entity.UserProfile;

@@ -3,7 +3,7 @@ package com.FoodtimeNeo.user.service;
 import com.FoodtimeNeo.common.api.PageRequest;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.user.entity.UserProfile;
-import com.FoodtimeNeo.user.mapper.UserSearchStore;
+import com.FoodtimeNeo.user.store.UserSearchStore;
 import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.util.UUID;

@@ -1,8 +1,8 @@
 package com.FoodtimeNeo.api.user;
 
 import com.FoodtimeNeo.auth.security.SessionAuthenticationService;
-import com.FoodtimeNeo.authz.CapabilityService;
-import com.FoodtimeNeo.authz.CapabilitySnapshot;
+import com.FoodtimeNeo.authz.service.CapabilityService;
+import com.FoodtimeNeo.authz.model.CapabilitySnapshot;
 import com.FoodtimeNeo.common.exception.GlobalExceptionHandler;
 import com.FoodtimeNeo.common.web.RequestIdFilter;
 import com.FoodtimeNeo.user.entity.UserProfile;

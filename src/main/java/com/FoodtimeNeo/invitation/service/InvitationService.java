@@ -5,7 +5,7 @@ import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.invitation.InvitationProperties;
 import com.FoodtimeNeo.invitation.dto.*;
 import com.FoodtimeNeo.invitation.entity.InvitationCode;
-import com.FoodtimeNeo.invitation.mapper.InvitationCodeStore;
+import com.FoodtimeNeo.invitation.store.InvitationCodeStore;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;

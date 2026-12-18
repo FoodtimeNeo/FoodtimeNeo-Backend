@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.admin.service;
 
 import com.FoodtimeNeo.admin.dto.*;
-import com.FoodtimeNeo.admin.mapper.UserAdminStore;
+import com.FoodtimeNeo.admin.store.UserAdminStore;
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.user.entity.UserProfile;

@@ -2,8 +2,8 @@ package com.FoodtimeNeo.api.admin;
 
 import com.FoodtimeNeo.auth.security.SessionAuthenticationService;
 import com.FoodtimeNeo.common.api.ApiResponse;
-import com.FoodtimeNeo.dashboard.DashboardDtos;
-import com.FoodtimeNeo.dashboard.DashboardService;
+import com.FoodtimeNeo.dashboard.dto.DashboardDtos;
+import com.FoodtimeNeo.dashboard.service.DashboardService;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

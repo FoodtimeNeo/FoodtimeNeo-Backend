@@ -7,7 +7,7 @@ import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.community.dto.CommunityPostResponse;
 import com.FoodtimeNeo.community.dto.CommunityAuthorResponse;
 import com.FoodtimeNeo.community.dto.CreatePostRequest;
-import com.FoodtimeNeo.community.mapper.CommunityStore;
+import com.FoodtimeNeo.community.store.CommunityStore;
 import com.FoodtimeNeo.media.service.ImageStorageService;
 import com.FoodtimeNeo.submission.service.SubmissionRateLimiter;
 import jakarta.validation.Valid;

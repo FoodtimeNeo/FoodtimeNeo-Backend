@@ -19,6 +19,12 @@ import java.util.concurrent.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import com.FoodtimeNeo.recommendation.model.RecommendationModels;
+import com.FoodtimeNeo.recommendation.service.DailyRecommendationCacheService;
+import com.FoodtimeNeo.recommendation.service.DailyRecommendationGenerator;
+import com.FoodtimeNeo.recommendation.service.DailyRecommendationScheduler;
+import com.FoodtimeNeo.recommendation.service.DailyRecommendationService;
+import com.FoodtimeNeo.recommendation.store.DailyRecommendationStore;
 
 class DailyRecommendationIT extends ReadApiITSupport {
     @Autowired DailyRecommendationService service;

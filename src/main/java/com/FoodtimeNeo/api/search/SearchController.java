@@ -4,12 +4,15 @@ import com.FoodtimeNeo.auth.security.SessionAuthenticationService;
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.web.EndpointRateLimiter;
 import com.FoodtimeNeo.community.dto.CommunityNoteSearchHit;
-import com.FoodtimeNeo.search.*;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 import java.time.Duration;
 import java.util.Map;
+import com.FoodtimeNeo.search.dto.SearchRequest;
+import com.FoodtimeNeo.search.service.CatalogSearchService;
+import com.FoodtimeNeo.search.service.HallDistanceProvider;
+import com.FoodtimeNeo.search.service.NoteSearchService;
 
 /** POST keeps transient device coordinates out of URLs and persistent public catalog caches. */
 @RestController

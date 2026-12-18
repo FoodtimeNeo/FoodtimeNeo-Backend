@@ -1,6 +1,6 @@
 package com.FoodtimeNeo.community.service;
 
-import com.FoodtimeNeo.community.mapper.CommunityViewStore;
+import com.FoodtimeNeo.community.store.CommunityViewStore;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

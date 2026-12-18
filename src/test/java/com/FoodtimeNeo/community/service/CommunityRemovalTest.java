@@ -2,8 +2,8 @@ package com.FoodtimeNeo.community.service;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.community.dto.RemoveCommunityRequest;
-import com.FoodtimeNeo.community.mapper.CommunityStore;
-import com.FoodtimeNeo.community.mapper.CommunityThreadStore;
+import com.FoodtimeNeo.community.store.CommunityStore;
+import com.FoodtimeNeo.community.store.CommunityThreadStore;
 import com.FoodtimeNeo.moderation.service.ModerationService;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import org.junit.jupiter.api.Test;

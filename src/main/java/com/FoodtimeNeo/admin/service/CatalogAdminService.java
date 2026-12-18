@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.admin.service;
 
 import com.FoodtimeNeo.admin.dto.*;
-import com.FoodtimeNeo.admin.mapper.CatalogAdminStore;
+import com.FoodtimeNeo.admin.store.CatalogAdminStore;
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.dish.tag.DishTagCatalog;
@@ -44,7 +44,7 @@ public class CatalogAdminService {
     @Transactional
     public AdminCatalogResponse save(UserProfile actor,String type,UUID id,@Valid CatalogEditRequest body) {
         guard(actor); type(type);
-        if (type.equals("dishes") && body.priceUnit()!=null) com.FoodtimeNeo.pricehistory.PriceUnit.require(body.priceUnit());
+        if (type.equals("dishes") && body.priceUnit()!=null) com.FoodtimeNeo.pricehistory.model.PriceUnit.require(body.priceUnit());
         if (type.equals("dishes") && body.tags() != null && !Boolean.TRUE.equals(body.resetAutoTags())) {
             DishTagCatalog.normalizeCodes(body.tags());
         }

@@ -3,7 +3,7 @@ package com.FoodtimeNeo.media;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.media.dto.ImageSubmissionRequest;
 import com.FoodtimeNeo.media.dto.ImageSubmissionResponse;
-import com.FoodtimeNeo.media.mapper.ImageSubmissionStore;
+import com.FoodtimeNeo.media.store.ImageSubmissionStore;
 import com.FoodtimeNeo.media.service.ImageStorageService;
 import com.FoodtimeNeo.media.service.ImageSubmissionService;
 import com.FoodtimeNeo.review.mapper.PublishedReviewMapper;

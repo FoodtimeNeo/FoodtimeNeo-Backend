@@ -6,13 +6,13 @@ import com.FoodtimeNeo.review.dto.ReviewLikeResponse;
 import com.FoodtimeNeo.review.service.ReviewActionRateLimiter;
 import com.FoodtimeNeo.submission.service.SubmissionRateLimiter;
 import com.FoodtimeNeo.user.entity.UserProfile;
-import com.FoodtimeNeo.venue.VenueModels.*;
-import com.FoodtimeNeo.venue.*;
+import com.FoodtimeNeo.venue.dto.VenueModels.*;
 import jakarta.servlet.http.*;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import com.FoodtimeNeo.venue.service.VenueReviewService;
 
 @RestController
 @RequestMapping("/api/v1")

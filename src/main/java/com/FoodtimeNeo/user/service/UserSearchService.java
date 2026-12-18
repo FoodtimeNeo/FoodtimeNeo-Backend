@@ -5,7 +5,7 @@ import com.FoodtimeNeo.common.api.PageResponse;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.user.dto.UserSearchResponse;
 import com.FoodtimeNeo.user.entity.UserProfile;
-import com.FoodtimeNeo.user.mapper.UserSearchStore;
+import com.FoodtimeNeo.user.store.UserSearchStore;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;

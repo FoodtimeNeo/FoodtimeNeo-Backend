@@ -1,6 +1,6 @@
 package com.FoodtimeNeo.integration;
 
-import com.FoodtimeNeo.feedback.FeedbackCsv;
+import com.FoodtimeNeo.feedback.service.FeedbackCsv;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

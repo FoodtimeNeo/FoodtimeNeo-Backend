@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.review.service;
 
 import com.FoodtimeNeo.review.dto.ReviewLikeResponse;
-import com.FoodtimeNeo.review.mapper.ReviewInteractionStore;
+import com.FoodtimeNeo.review.store.ReviewInteractionStore;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;

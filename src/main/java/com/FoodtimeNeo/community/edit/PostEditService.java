@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.community.edit;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.community.mapper.CommunityStore;
+import com.FoodtimeNeo.community.store.CommunityStore;
 import com.FoodtimeNeo.media.service.ImageStorageService;
 import com.FoodtimeNeo.submission.service.SubmissionRateLimiter;
 import com.FoodtimeNeo.user.entity.UserProfile;

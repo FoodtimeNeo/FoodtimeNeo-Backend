@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)
 class CommunityPostEditIT extends IntegrationApiSupport {
     @Autowired ModerationService moderation;
-    @Autowired com.FoodtimeNeo.moderation.mapper.ModerationStore moderationStore;
+    @Autowired com.FoodtimeNeo.moderation.store.ModerationStore moderationStore;
     @Autowired com.FoodtimeNeo.media.service.StagedImageCleanup cleanup;
     private String path(UUID id){return "/api/v1/community/posts/"+id;}
     private UUID create(Browser author,Map<String,Object> input)throws Exception{

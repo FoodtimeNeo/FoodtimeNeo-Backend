@@ -1,8 +1,8 @@
 package com.FoodtimeNeo.api.user;
 
 import com.FoodtimeNeo.auth.security.SessionAuthenticationService;
-import com.FoodtimeNeo.authz.CapabilityService;
-import com.FoodtimeNeo.authz.CapabilitySnapshot;
+import com.FoodtimeNeo.authz.service.CapabilityService;
+import com.FoodtimeNeo.authz.model.CapabilitySnapshot;
 import com.FoodtimeNeo.common.api.ApiResponse;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import io.swagger.v3.oas.annotations.Operation;

@@ -4,7 +4,7 @@ import com.FoodtimeNeo.common.event.SubmissionDiagnoseEvent;
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.review.dto.*;
-import com.FoodtimeNeo.review.mapper.ReviewReplyStore;
+import com.FoodtimeNeo.review.store.ReviewReplyStore;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

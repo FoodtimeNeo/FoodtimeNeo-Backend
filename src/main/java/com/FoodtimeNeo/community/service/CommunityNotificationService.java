@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.community.service;
 
-import com.FoodtimeNeo.notification.NotificationCategory;
-import com.FoodtimeNeo.notification.NotificationPublisher;
+import com.FoodtimeNeo.notification.model.NotificationCategory;
+import com.FoodtimeNeo.notification.service.NotificationPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 

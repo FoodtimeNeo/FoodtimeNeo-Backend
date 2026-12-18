@@ -1,14 +1,14 @@
 package com.FoodtimeNeo.security;
 
-import com.FoodtimeNeo.authz.CapabilityService;
+import com.FoodtimeNeo.authz.service.CapabilityService;
 import com.FoodtimeNeo.catalog.cache.CatalogCacheConfiguration;
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.correction.CatalogCorrectionDtos;
-import com.FoodtimeNeo.correction.CatalogCorrectionService;
-import com.FoodtimeNeo.correction.CatalogCorrectionStore;
+import com.FoodtimeNeo.correction.dto.CatalogCorrectionDtos;
+import com.FoodtimeNeo.correction.service.CatalogCorrectionService;
+import com.FoodtimeNeo.correction.store.CatalogCorrectionStore;
 import com.FoodtimeNeo.dish.service.DishSearchService;
 import com.FoodtimeNeo.media.service.ImageStorageService;
-import com.FoodtimeNeo.notification.NotificationPublisher;
+import com.FoodtimeNeo.notification.service.NotificationPublisher;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;

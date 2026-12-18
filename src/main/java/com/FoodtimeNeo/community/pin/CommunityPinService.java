@@ -1,8 +1,8 @@
 package com.FoodtimeNeo.community.pin;
 
-import com.FoodtimeNeo.authz.AuthorizationContext;
-import com.FoodtimeNeo.authz.Capability;
-import com.FoodtimeNeo.authz.CapabilityService;
+import com.FoodtimeNeo.authz.model.AuthorizationContext;
+import com.FoodtimeNeo.authz.model.Capability;
+import com.FoodtimeNeo.authz.service.CapabilityService;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import org.springframework.http.HttpStatus;

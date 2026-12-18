@@ -5,7 +5,7 @@ import com.FoodtimeNeo.common.api.PageResponse;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.community.dto.CommunityPostResponse;
 import com.FoodtimeNeo.community.dto.CreatePostRequest;
-import com.FoodtimeNeo.community.mapper.CommunityStore;
+import com.FoodtimeNeo.community.store.CommunityStore;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;

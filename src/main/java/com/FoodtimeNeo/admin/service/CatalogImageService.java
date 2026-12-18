@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.admin.service;
 
 import com.FoodtimeNeo.admin.dto.*;
-import com.FoodtimeNeo.admin.mapper.CatalogImageStore;
+import com.FoodtimeNeo.admin.store.CatalogImageStore;
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.media.service.ImageStorageService;

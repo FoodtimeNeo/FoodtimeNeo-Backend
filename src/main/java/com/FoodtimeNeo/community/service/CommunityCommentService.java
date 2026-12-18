@@ -3,7 +3,6 @@ import com.FoodtimeNeo.common.event.SubmissionDiagnoseEvent;
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.community.dto.*;
-import com.FoodtimeNeo.community.mapper.*;
 import com.FoodtimeNeo.submission.service.SubmissionRateLimiter;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,6 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import java.util.*;
+import com.FoodtimeNeo.community.store.CommunityStore;
+import com.FoodtimeNeo.community.store.CommunityThreadStore;
 @Service @Validated
 public class CommunityCommentService {
  private final CommunityStore posts;

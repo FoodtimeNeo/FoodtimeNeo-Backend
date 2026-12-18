@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.*;
 
 import com.FoodtimeNeo.ai.dto.AiVerdict;
 import com.FoodtimeNeo.ai.service.AiTriageService;
-import com.FoodtimeNeo.venue.VenueModels.Pending;
-import com.FoodtimeNeo.venue.VenueReviewService;
+import com.FoodtimeNeo.venue.dto.VenueModels.Pending;
+import com.FoodtimeNeo.venue.service.VenueReviewService;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.Test;
