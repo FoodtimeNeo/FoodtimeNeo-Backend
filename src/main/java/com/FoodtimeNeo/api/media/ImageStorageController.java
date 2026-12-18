@@ -1,5 +1,6 @@
 package com.FoodtimeNeo.api.media;
 
+import com.FoodtimeNeo.auth.security.AppealOnlyPolicy;
 import com.FoodtimeNeo.auth.security.SessionAuthenticationService;
 import com.FoodtimeNeo.common.api.ApiResponse;
 import com.FoodtimeNeo.common.exception.BusinessException;
@@ -50,7 +51,7 @@ public class ImageStorageController {
             throw new BusinessException("VALIDATION_ERROR", "size只能为full或thumb", HttpStatus.BAD_REQUEST);
         }
         UserProfile viewer = current(request);
-        if (Boolean.TRUE.equals(request.getAttribute("com.FoodtimeNeo.auth.security.AppealOnlyPolicy.restricted"))
+        if (Boolean.TRUE.equals(request.getAttribute(AppealOnlyPolicy.RESTRICTED))
                 && !images.isOwner(imageId, viewer.id())) {
             throw new BusinessException("MEDIA_NOT_FOUND", "图片不存在", HttpStatus.NOT_FOUND);
         }
