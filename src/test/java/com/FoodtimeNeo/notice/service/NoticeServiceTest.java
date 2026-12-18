@@ -19,7 +19,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import com.FoodtimeNeo.notice.dto.NoticeDtos;
+import com.FoodtimeNeo.notice.dto.NoticeRequests;
+import com.FoodtimeNeo.notice.dto.NoticeResponses;
 import com.FoodtimeNeo.notice.store.NoticeStore;
 
 class NoticeServiceTest {
@@ -34,9 +35,9 @@ class NoticeServiceTest {
     @Test
     void ordinaryAdminCannotPublishAndMissingConfirmationCannotWrite() {
         assertThatThrownBy(() -> service.create(actor("admin","active"),
-                new NoticeDtos.CreateNoticeRequest("t","b"))).isInstanceOf(BusinessException.class);
+                new NoticeRequests.CreateNoticeRequest("t","b"))).isInstanceOf(BusinessException.class);
         UUID id=UUID.randomUUID();
-        assertThatThrownBy(() -> service.confirm(userId,id,new NoticeDtos.ConfirmNoticeRequest(true)))
+        assertThatThrownBy(() -> service.confirm(userId,id,new NoticeRequests.ConfirmNoticeRequest(true)))
                 .isInstanceOfSatisfying(BusinessException.class, error -> assertThat(error.getCode()).isEqualTo("NOTICE_NOT_FOUND"));
         verify(store,never()).confirm(any(),any(),org.mockito.ArgumentMatchers.anyBoolean());
     }
@@ -64,7 +65,7 @@ class NoticeServiceTest {
 
     @Test
     void feedReturnsItemsWithUnreadCount() {
-        var item = new NoticeDtos.NoticeResponse(UUID.randomUUID(), "标题", "正文", Instant.now());
+        var item = new NoticeResponses.NoticeResponse(UUID.randomUUID(), "标题", "正文", Instant.now());
         when(store.feed(org.mockito.ArgumentMatchers.eq(0L),org.mockito.ArgumentMatchers.eq(20),any())).thenReturn(List.of(item));
         when(store.unreadCount(org.mockito.ArgumentMatchers.eq(userId),any())).thenReturn(2L);
 
@@ -99,7 +100,7 @@ class NoticeServiceTest {
         assertThatThrownBy(() -> service.adminGet(user, UUID.randomUUID()))
                 .isInstanceOfSatisfying(BusinessException.class, error ->
                         assertThat(error.getCode()).isEqualTo("ACCESS_DENIED"));
-        assertThatThrownBy(() -> service.create(user, new NoticeDtos.CreateNoticeRequest("t", "b")))
+        assertThatThrownBy(() -> service.create(user, new NoticeRequests.CreateNoticeRequest("t", "b")))
                 .isInstanceOfSatisfying(BusinessException.class, error ->
                         assertThat(error.getCode()).isEqualTo("ACCESS_DENIED"));
         verifyNoInteractions(store);

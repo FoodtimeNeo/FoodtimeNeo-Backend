@@ -177,7 +177,7 @@ public class AiTriageService {
         }
     }
 
-    private int diagnoseVenue(AiProvider provider,com.FoodtimeNeo.venue.dto.VenueModels.Pending item) {
+    private int diagnoseVenue(AiProvider provider,com.FoodtimeNeo.venue.dto.VenueResponses.Pending item) {
         AiVerdict verdict=item.type().endsWith("-reply")?diagnoseCommunityText(provider,item.content()):diagnoseReview(provider,item.rating(),item.content());
         return venues.recordVerdict(item,verdict);
     }

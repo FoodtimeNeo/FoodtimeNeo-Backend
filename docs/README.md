@@ -2,7 +2,7 @@
 
 本文档是 `FoodtimeNeo-Backend` Spring Boot 4.x / Java 21 后端服务的系统级技术导航与运维操作速查中心。
 
-当前后端工程版本为 v1.8.0（迁移 V47）。日常开发主分支为 `dev`，生产发布基线为 `main`。
+当前后端工程版本为 v2.2.0（迁移 V63）。日常开发主分支为 `dev`，生产发布基线为 `main`。
 
 ---
 
@@ -47,6 +47,8 @@ docs/
 | | [登录公告机制](modules/notices.md) | 登录弹窗规则、公告版本判定与阅读状态维护 |
 | | [公告管理后台](modules/notice-management.md) | 管理端公告发布、Markdown 渲染安全与启停状态 |
 | | [媒体资源缓存](modules/media-cache.md) | 服务端静态媒体资源缓存策略与 HTTP 协商缓存 |
+| | [头像裁剪与上传](modules/avatar-crop.md) | 10MB 限额、512×512 重编码、归属校验与上传边界 |
+| | [提醒迁移与投递边界](modules/notification-delivery.md) | Android 提醒偏好基线、事件游标与公告跳过投递规则 |
 | | [每日智能推荐](modules/daily-recommendation.md) | Daily HybridRec V2 冷启动、快照、调度、缓存与降级 |
 | | [精准选餐与多维标签](modules/smart-recommender.md) | V62 菜品标签、单份预算检索、忌口排除与近似放宽推荐 |
 | | [密码重置安全](modules/password-recovery-security.md) | 邮箱验证码找回密码安全防护与防爆破频率限制 |

@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.sql.Timestamp;
 import java.time.Clock;
-import com.FoodtimeNeo.notice.dto.NoticeDtos;
+import com.FoodtimeNeo.notice.dto.NoticeResponses;
 import com.FoodtimeNeo.notice.model.NoticeHeading;
 import com.FoodtimeNeo.notice.model.NoticeSchedule;
 
@@ -21,7 +21,7 @@ public class NoticeStore {
 
     // Compatibility for installed clients that still send separate title/body fields.
     private String markdown(String title, String body) { return "# " + title.strip() + "\n\n" + body; }
-    private NoticeDtos.NoticeResponse row(ResultSet r, int ignored) throws SQLException {
+    private NoticeResponses.NoticeResponse row(ResultSet r, int ignored) throws SQLException {
         String content = r.getString("content"), title = "系统公告", body = content;
         if (content.startsWith("# ")) {
             int end = content.indexOf('\n');
@@ -32,7 +32,7 @@ public class NoticeStore {
         if(title.isBlank()) title="系统公告";
         var end=r.getTimestamp("display_ends_at");
         Instant ends=end==null?null:end.toInstant();
-        return new NoticeDtos.NoticeResponse(r.getObject("notice_id", UUID.class), title, body,
+        return new NoticeResponses.NoticeResponse(r.getObject("notice_id", UUID.class), title, body,
                 r.getTimestamp("published_at").toInstant(), content,r.getTimestamp("created_time").toInstant(),
                 r.getTimestamp("display_starts_at").toInstant(),ends,
                 ends!=null&&r.getBoolean("deadline_date_only")?ends.minusNanos(1).atOffset(NoticeSchedule.ZONE).toLocalDate():null,
@@ -73,15 +73,15 @@ public class NoticeStore {
         for(UUID id:ids)jdbc.update("UPDATE foodtime.notices SET seq=nextval(pg_get_serial_sequence('foodtime.notices','seq')),publication_announced=true WHERE notice_id=? AND NOT publication_announced",id);
     }
     public void lockPublications(){jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended('notice-publication',0))",r->{});}
-    public com.FoodtimeNeo.common.api.PageResponse<NoticeDtos.NoticeResponse> search(
+    public com.FoodtimeNeo.common.api.PageResponse<NoticeResponses.NoticeResponse> search(
             String query, com.FoodtimeNeo.common.api.PageRequest page) {
         String needle=query.toLowerCase(java.util.Locale.ROOT);
         // Titles are derived, never persisted. Stream rows so a large archive does not retain every body.
         return jdbc.query(connection -> {
             var statement=connection.prepareStatement("SELECT * FROM foodtime.notices ORDER BY seq DESC");
             statement.setFetchSize(128);return statement;
-        }, (org.springframework.jdbc.core.ResultSetExtractor<com.FoodtimeNeo.common.api.PageResponse<NoticeDtos.NoticeResponse>>) result -> {
-            var items=new java.util.ArrayList<NoticeDtos.NoticeResponse>();long total=0;
+        }, (org.springframework.jdbc.core.ResultSetExtractor<com.FoodtimeNeo.common.api.PageResponse<NoticeResponses.NoticeResponse>>) result -> {
+            var items=new java.util.ArrayList<NoticeResponses.NoticeResponse>();long total=0;
             while(result.next()) {
                 var item=row(result,0);
                 if(!item.title().toLowerCase(java.util.Locale.ROOT).contains(needle)) continue;
@@ -99,22 +99,22 @@ public class NoticeStore {
                 id, markdown(title, body), actorId,now,now);
         return id;
     }
-    public NoticeDtos.NoticeResponse find(UUID id) {
+    public NoticeResponses.NoticeResponse find(UUID id) {
         var rows = jdbc.query("SELECT * FROM foodtime.notices WHERE notice_id = ?",
                 this::row, id);
         return rows.isEmpty() ? null : rows.get(0);
     }
-    public List<NoticeDtos.NoticeResponse> page(int size, long offset) {
+    public List<NoticeResponses.NoticeResponse> page(int size, long offset) {
         return jdbc.query("SELECT * FROM foodtime.notices ORDER BY seq DESC LIMIT ? OFFSET ?",
                 this::row, size, offset);
     }
     public long count() { return jdbc.queryForObject("SELECT COUNT(*) FROM foodtime.notices", Long.class); }
     /** Deprecated: kept for older installed clients. New clients never poll this endpoint. */
-    public List<NoticeDtos.NoticeResponse> feed(long sinceSeq, int limit,Instant now) {
+    public List<NoticeResponses.NoticeResponse> feed(long sinceSeq, int limit,Instant now) {
         return jdbc.query("SELECT * FROM foodtime.notices WHERE published AND publication_announced AND published_at<=? AND seq>? ORDER BY seq ASC LIMIT ?",
                 this::row,Timestamp.from(now), sinceSeq, limit);
     }
-    public List<NoticeDtos.NoticeResponse> visiblePage(int size,long offset,Instant now) {
+    public List<NoticeResponses.NoticeResponse> visiblePage(int size,long offset,Instant now) {
         return jdbc.query("SELECT * FROM foodtime.notices WHERE published AND published_at<=? ORDER BY published_at DESC,seq DESC LIMIT ? OFFSET ?",
                 this::row,Timestamp.from(now),size,offset);
     }
@@ -143,7 +143,7 @@ public class NoticeStore {
     public int delete(UUID id) {
         return jdbc.update("DELETE FROM foodtime.notices WHERE notice_id = ?", id);
     }
-    public List<NoticeDtos.CurrentNoticeResponse> currentSet(UUID userId,Instant now) {
+    public List<NoticeResponses.CurrentNoticeResponse> currentSet(UUID userId,Instant now) {
         var rows = jdbc.query("""
                 WITH ranked AS (
                     SELECT n.*,row_number() OVER (PARTITION BY is_update ORDER BY published_at DESC,seq DESC) AS rank
@@ -156,7 +156,7 @@ public class NoticeStore {
                 FROM ranked n
                 LEFT JOIN foodtime.notice_reads r ON r.notice_id = n.notice_id AND r.user_id = ?
                 WHERE n.rank=1 AND NOT COALESCE(r.dont_show_again, FALSE) ORDER BY n.is_update DESC
-                """, (r, i) -> new NoticeDtos.CurrentNoticeResponse(r.getObject("notice_id", UUID.class),
+                """, (r, i) -> new NoticeResponses.CurrentNoticeResponse(r.getObject("notice_id", UUID.class),
                 r.getString("content"), r.getTimestamp("created_time").toInstant(),
                 r.getBoolean("is_read"), r.getBoolean("dont_show_again"),r.getTimestamp("published_at").toInstant(),
                 r.getTimestamp("display_ends_at")==null?null:r.getTimestamp("display_ends_at").toInstant(),r.getBoolean("is_update")),

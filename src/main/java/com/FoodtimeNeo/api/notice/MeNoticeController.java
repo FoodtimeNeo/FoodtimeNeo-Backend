@@ -4,7 +4,8 @@ import com.FoodtimeNeo.auth.security.SessionAuthenticationService;
 import com.FoodtimeNeo.common.api.ApiResponse;
 import com.FoodtimeNeo.common.api.PageRequest;
 import com.FoodtimeNeo.common.api.PageResponse;
-import com.FoodtimeNeo.notice.dto.NoticeDtos;
+import com.FoodtimeNeo.notice.dto.NoticeRequests;
+import com.FoodtimeNeo.notice.dto.NoticeResponses;
 import com.FoodtimeNeo.notice.service.NoticeService;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,35 +23,35 @@ public class MeNoticeController {
     public MeNoticeController(NoticeService notices) { this.notices = notices; }
 
     @GetMapping("/current-set")
-    public ApiResponse<java.util.List<NoticeDtos.CurrentNoticeResponse>> currentSet(HttpServletRequest request) {
+    public ApiResponse<java.util.List<NoticeResponses.CurrentNoticeResponse>> currentSet(HttpServletRequest request) {
         UserProfile user=(UserProfile)request.getAttribute(SessionAuthenticationService.CURRENT_USER);
         return ApiResponse.success(notices.currentSet(user.id()));
     }
 
     @GetMapping("/unread-count")
-    public ApiResponse<NoticeDtos.UnreadCountResponse> unreadCount(HttpServletRequest request) {
+    public ApiResponse<NoticeResponses.UnreadCountResponse> unreadCount(HttpServletRequest request) {
         UserProfile user = (UserProfile) request.getAttribute(SessionAuthenticationService.CURRENT_USER);
         return ApiResponse.success(notices.unreadCount(user.id()));
     }
 
     @GetMapping("/current")
     @Operation(summary = "登录时检查当前公告", description = "无配置或当前用户已选择不再显示时 data=null；不修改阅读状态")
-    public ApiResponse<NoticeDtos.CurrentNoticeResponse> current(HttpServletRequest request) {
+    public ApiResponse<NoticeResponses.CurrentNoticeResponse> current(HttpServletRequest request) {
         UserProfile user = (UserProfile) request.getAttribute(SessionAuthenticationService.CURRENT_USER);
         return ApiResponse.success(notices.current(user.id()));
     }
 
     @PostMapping("/{id}/confirm")
     @Operation(summary = "确认阅读公告", description = "dontShowAgain 独立于已读；重复或较晚到达的普通确认不清除免弹选择")
-    public ApiResponse<NoticeDtos.ConfirmNoticeResponse> confirm(@PathVariable UUID id,
-            @Valid @RequestBody NoticeDtos.ConfirmNoticeRequest body, HttpServletRequest request) {
+    public ApiResponse<NoticeResponses.ConfirmNoticeResponse> confirm(@PathVariable UUID id,
+            @Valid @RequestBody NoticeRequests.ConfirmNoticeRequest body, HttpServletRequest request) {
         UserProfile user = (UserProfile) request.getAttribute(SessionAuthenticationService.CURRENT_USER);
         return ApiResponse.success(notices.confirm(user.id(), id, body));
     }
 
     @GetMapping("/feed")
     @Operation(summary = "公告增量轮询", description = "items为seq大于since_seq的正序；unreadCount为该用户未读公告数；客户端保存最大seq下次传入")
-    public ApiResponse<NoticeDtos.NoticeFeedResponse> feed(HttpServletRequest request,
+    public ApiResponse<NoticeResponses.NoticeFeedResponse> feed(HttpServletRequest request,
             @RequestParam(defaultValue = "0") long since_seq,
             @RequestParam(defaultValue = "20") int limit) {
         UserProfile user = (UserProfile) request.getAttribute(SessionAuthenticationService.CURRENT_USER);
@@ -59,7 +60,7 @@ public class MeNoticeController {
 
     @GetMapping
     @Operation(summary = "公告分页列表", description = "按发布时间倒序")
-    public ApiResponse<PageResponse<NoticeDtos.NoticeResponse>> list(HttpServletRequest request,
+    public ApiResponse<PageResponse<NoticeResponses.NoticeResponse>> list(HttpServletRequest request,
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size) {
         UserProfile user = (UserProfile) request.getAttribute(SessionAuthenticationService.CURRENT_USER);
         return ApiResponse.success(notices.list(user.id(), new PageRequest(page, size)));

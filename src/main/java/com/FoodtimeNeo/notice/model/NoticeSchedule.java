@@ -3,14 +3,14 @@ package com.FoodtimeNeo.notice.model;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import org.springframework.http.HttpStatus;
 import java.time.*;
-import com.FoodtimeNeo.notice.dto.NoticeDtos;
+import com.FoodtimeNeo.notice.dto.NoticeRequests;
 
 /** The display interval is [start,end); date-only deadlines include that UTC+8 calendar day. */
 public final class NoticeSchedule {
     public static final ZoneOffset ZONE=ZoneOffset.ofHours(8);
     public record Resolved(Instant publishedAt,Instant startsAt,Instant endsAt,boolean dateOnly,
                            boolean isUpdate,boolean published,boolean enabled) {}
-    public static Resolved resolve(NoticeDtos.Schedule input,Instant now) {
+    public static Resolved resolve(NoticeRequests.Schedule input,Instant now) {
         if(input==null)return new Resolved(now,now,null,false,false,true,false);
         Instant publishedAt=input.publishedAt()==null?now:input.publishedAt();
         Instant starts=input.displayStartsAt()==null?publishedAt:input.displayStartsAt();
