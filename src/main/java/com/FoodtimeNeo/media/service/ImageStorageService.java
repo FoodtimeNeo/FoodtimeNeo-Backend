@@ -27,7 +27,7 @@ public class ImageStorageService {
     private final java.util.concurrent.Semaphore uploads;
     public ImageStorageService(@Value("${app.storage.directory:uploads}") String directory, JdbcTemplate jdbc, StorageBudget budget,
                                java.util.List<StagedImageAccessPolicy> stagedAccess,
-                               com.FoodtimeNeo.config.properties.StorageQuotaProperties limits) {
+                               com.FoodtimeNeo.media.StorageQuotaProperties limits) {
         this.directory = Path.of(directory).toAbsolutePath().normalize(); this.jdbc = jdbc;
         this.budget = budget; this.stagedAccess = stagedAccess;
         this.uploads = new java.util.concurrent.Semaphore(limits.concurrentUploads());

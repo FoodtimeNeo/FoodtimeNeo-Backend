@@ -1,8 +1,8 @@
 package com.FoodtimeNeo.auth.service;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.AuthProperties;
-import com.FoodtimeNeo.config.properties.CaptchaProperties;
+import com.FoodtimeNeo.auth.AuthProperties;
+import com.FoodtimeNeo.auth.captcha.CaptchaProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.data.redis.core.StringRedisTemplate;

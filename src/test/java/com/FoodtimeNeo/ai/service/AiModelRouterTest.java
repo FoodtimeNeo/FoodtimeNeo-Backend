@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.ai.service;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.AiTriageProperties;
+import com.FoodtimeNeo.ai.AiTriageProperties;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.RedisConnectionFailureException;

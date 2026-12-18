@@ -6,7 +6,7 @@ import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.review.dto.*;
 import com.FoodtimeNeo.review.mapper.PublishedReviewMapper;
 import com.FoodtimeNeo.review.mapper.ReviewInteractionStore;
-import com.FoodtimeNeo.ai.service.SubmissionDiagnoseEvent;
+import com.FoodtimeNeo.common.event.SubmissionDiagnoseEvent;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.context.ApplicationEventPublisher;

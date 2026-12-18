@@ -1,5 +1,5 @@
 package com.FoodtimeNeo.community.service;
-import com.FoodtimeNeo.ai.service.SubmissionDiagnoseEvent;
+import com.FoodtimeNeo.common.event.SubmissionDiagnoseEvent;
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.community.dto.*;

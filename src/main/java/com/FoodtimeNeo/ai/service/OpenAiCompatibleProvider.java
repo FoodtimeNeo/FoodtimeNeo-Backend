@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.FoodtimeNeo.ai.dto.AiVerdict;
-import com.FoodtimeNeo.config.properties.AiTriageProperties;
+import com.FoodtimeNeo.ai.AiTriageProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

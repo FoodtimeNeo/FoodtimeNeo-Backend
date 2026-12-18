@@ -1,6 +1,7 @@
 package com.FoodtimeNeo.dashboard;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
+import com.FoodtimeNeo.common.web.UserPresenceTracker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,7 +22,7 @@ import java.util.UUID;
  * 同一用户多端登录只算一个；TTL 内没有请求即自动下线。
  */
 @Service
-public class OnlinePresence {
+public class OnlinePresence implements UserPresenceTracker {
     private static final Logger LOG = LoggerFactory.getLogger(OnlinePresence.class);
     private final StringRedisTemplate redis;
     private final String namespace;
@@ -39,6 +40,7 @@ public class OnlinePresence {
     }
 
     /** 尽力而为：presence 写失败不能影响正常请求。 */
+    @Override
     public void touch(UUID userId) {
         if (userId == null) {
             return;

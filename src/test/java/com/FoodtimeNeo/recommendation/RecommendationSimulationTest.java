@@ -1,6 +1,5 @@
 package com.FoodtimeNeo.recommendation;
 
-import com.FoodtimeNeo.config.properties.DailyRecommendationProperties;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 

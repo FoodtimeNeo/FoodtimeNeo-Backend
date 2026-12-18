@@ -2,7 +2,7 @@ package com.FoodtimeNeo.search;
 
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.community.dto.CommunityPostResponse;
+import com.FoodtimeNeo.community.dto.CommunityNoteSearchHit;
 import com.FoodtimeNeo.community.mapper.CommunityStore;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -11,12 +11,11 @@ import java.util.*;
 
 @Service
 public class NoteSearchService {
-    public record Note(CommunityPostResponse post, Double distanceMeters, String diningHallName) { }
     private final CommunityStore posts;
     private final HallDistanceProvider locations;
     public NoteSearchService(CommunityStore posts, HallDistanceProvider locations) { this.posts = posts; this.locations = locations; }
     @Transactional(isolation = Isolation.REPEATABLE_READ, readOnly = true)
-    public PageResponse<Note> search(UUID viewer, SearchRequest request) {
+    public PageResponse<CommunityNoteSearchHit> search(UUID viewer, SearchRequest request) {
         String q = request.q() == null ? "" : request.q().strip();
         String sort = request.sort() == null ? "relevance" : request.sort();
         String type = request.type() == null ? "all" : request.type();

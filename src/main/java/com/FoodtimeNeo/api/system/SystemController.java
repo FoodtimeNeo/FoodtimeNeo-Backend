@@ -1,7 +1,6 @@
 package com.FoodtimeNeo.api.system;
 
 import com.FoodtimeNeo.common.api.ApiResponse;
-import com.FoodtimeNeo.config.properties.AppReleaseProperties;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;

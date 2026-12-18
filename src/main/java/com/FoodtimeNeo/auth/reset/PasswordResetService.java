@@ -1,10 +1,9 @@
 package com.FoodtimeNeo.auth.reset;
 
 import com.FoodtimeNeo.auth.dto.*;
-import com.FoodtimeNeo.auth.security.RedisAttemptLimiter;
+import com.FoodtimeNeo.common.ratelimit.RedisAttemptLimiter;
 import com.FoodtimeNeo.auth.verification.EmailRateLimitException;
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.*;
 import com.FoodtimeNeo.user.entity.LoginAccount;
 import com.FoodtimeNeo.user.mapper.UserMapper;
 import jakarta.validation.Valid;
@@ -24,6 +23,7 @@ import java.security.SecureRandom;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
+import com.FoodtimeNeo.auth.verification.EmailVerificationProperties;
 
 @Service @Validated
 public class PasswordResetService {

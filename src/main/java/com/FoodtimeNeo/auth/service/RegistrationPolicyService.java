@@ -1,8 +1,8 @@
 package com.FoodtimeNeo.auth.service;
 
 import com.FoodtimeNeo.auth.dto.RegistrationPolicyResponse;
-import com.FoodtimeNeo.config.properties.EmailVerificationProperties;
-import com.FoodtimeNeo.config.properties.RegistrationMode;
+import com.FoodtimeNeo.auth.verification.EmailVerificationProperties;
+import com.FoodtimeNeo.auth.RegistrationMode;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;

@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.ai.service;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.AiTriageProperties;
+import com.FoodtimeNeo.ai.AiTriageProperties;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,7 +1,6 @@
 package com.FoodtimeNeo.recommendation;
 
-import com.FoodtimeNeo.config.properties.DailyRecommendationProperties;
-import com.FoodtimeNeo.config.properties.DailyRecommendationProperties.WeightProfile;
+import com.FoodtimeNeo.recommendation.DailyRecommendationProperties.WeightProfile;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

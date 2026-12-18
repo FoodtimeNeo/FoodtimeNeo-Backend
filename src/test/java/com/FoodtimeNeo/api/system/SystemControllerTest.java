@@ -1,7 +1,6 @@
 package com.FoodtimeNeo.api.system;
 
 import com.FoodtimeNeo.common.exception.GlobalExceptionHandler;
-import com.FoodtimeNeo.config.properties.AppReleaseProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;

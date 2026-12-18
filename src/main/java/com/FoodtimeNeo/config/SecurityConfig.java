@@ -1,11 +1,11 @@
 package com.FoodtimeNeo.config;
 
-import com.FoodtimeNeo.config.properties.AuthProperties;
-import com.FoodtimeNeo.config.properties.MonitoringProperties;
-import com.FoodtimeNeo.auth.security.SecurityErrorWriter;
+import com.FoodtimeNeo.auth.AuthProperties;
+import com.FoodtimeNeo.common.web.MonitoringProperties;
+import com.FoodtimeNeo.common.web.SecurityErrorWriter;
 import com.FoodtimeNeo.auth.security.SessionAuthenticationService;
 import com.FoodtimeNeo.auth.security.SessionValidationFilter;
-import com.FoodtimeNeo.dashboard.OnlinePresence;
+import com.FoodtimeNeo.common.web.UserPresenceTracker;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -53,7 +53,7 @@ public class SecurityConfig {
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository contexts,
                                                    SessionAuthenticationService sessions, SecurityErrorWriter errors,
-                                                   OnlinePresence presence, MonitoringProperties monitoring)
+                                                   UserPresenceTracker presence, MonitoringProperties monitoring)
             throws Exception {
         http.cors(Customizer.withDefaults())
                 .formLogin(AbstractHttpConfigurer::disable)

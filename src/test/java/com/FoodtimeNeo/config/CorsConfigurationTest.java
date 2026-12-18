@@ -1,7 +1,6 @@
 package com.FoodtimeNeo.config;
 
-import com.FoodtimeNeo.config.properties.AppReleaseProperties;
-import com.FoodtimeNeo.config.properties.CorsProperties;
+import com.FoodtimeNeo.api.system.AppReleaseProperties;
 import com.FoodtimeNeo.api.system.SystemController;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Bean;

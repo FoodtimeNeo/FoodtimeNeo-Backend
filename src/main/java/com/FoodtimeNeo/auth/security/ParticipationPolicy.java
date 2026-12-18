@@ -1,6 +1,5 @@
 package com.FoodtimeNeo.auth.security;
 
-import com.FoodtimeNeo.config.properties.ParticipationProperties;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import org.springframework.stereotype.Component;
 

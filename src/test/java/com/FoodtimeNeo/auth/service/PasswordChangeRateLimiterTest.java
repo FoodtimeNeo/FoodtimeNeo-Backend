@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.auth.service;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.PasswordChangeProperties;
+import com.FoodtimeNeo.auth.PasswordChangeProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.StringRedisTemplate;

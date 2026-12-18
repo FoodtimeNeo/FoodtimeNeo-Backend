@@ -2,10 +2,10 @@ package com.FoodtimeNeo.venue;
 
 import com.FoodtimeNeo.ai.dto.AiVerdict;
 import com.FoodtimeNeo.ai.mapper.AiModerationStore;
-import com.FoodtimeNeo.ai.service.SubmissionDiagnoseEvent;
+import com.FoodtimeNeo.common.event.SubmissionDiagnoseEvent;
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.AiTriageProperties;
+import com.FoodtimeNeo.ai.AiTriageProperties;
 import com.FoodtimeNeo.moderation.dto.*;
 import com.FoodtimeNeo.review.dto.ReviewLikeResponse;
 import com.FoodtimeNeo.user.entity.UserProfile;

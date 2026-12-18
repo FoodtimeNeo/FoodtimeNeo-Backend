@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.auth.service;
 
-import com.FoodtimeNeo.config.properties.AuthProperties;
-import com.FoodtimeNeo.auth.security.RedisAttemptLimiter;
+import com.FoodtimeNeo.auth.AuthProperties;
+import com.FoodtimeNeo.common.ratelimit.RedisAttemptLimiter;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;

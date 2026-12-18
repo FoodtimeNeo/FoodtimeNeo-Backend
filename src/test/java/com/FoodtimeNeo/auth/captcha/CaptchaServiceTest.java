@@ -1,7 +1,6 @@
 package com.FoodtimeNeo.auth.captcha;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.CaptchaProperties;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;

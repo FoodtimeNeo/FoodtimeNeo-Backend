@@ -25,7 +25,7 @@ import com.FoodtimeNeo.community.service.CommunityModerationService;
 import com.FoodtimeNeo.community.service.CommunityNotificationService;
 import com.FoodtimeNeo.community.service.CommunityPostService;
 import com.FoodtimeNeo.config.JacksonConfig;
-import com.FoodtimeNeo.config.properties.AiTriageProperties;
+import com.FoodtimeNeo.ai.AiTriageProperties;
 import com.FoodtimeNeo.media.service.ImageStorageService;
 import com.FoodtimeNeo.moderation.dto.ModerationItem;
 import com.FoodtimeNeo.moderation.dto.ModerationRequest;

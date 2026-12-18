@@ -27,7 +27,7 @@ class WebInfrastructureTest {
     @BeforeEach
     void setUp() {
         mvc = MockMvcBuilders.standaloneSetup(
-                new SystemController(new com.FoodtimeNeo.config.properties.AppReleaseProperties(
+                new SystemController(new com.FoodtimeNeo.api.system.AppReleaseProperties(
                         0, "", "", "", 0)),
                 new ValidationTestController())
                 .setControllerAdvice(new GlobalExceptionHandler())

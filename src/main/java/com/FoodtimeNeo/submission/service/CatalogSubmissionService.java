@@ -5,7 +5,7 @@ import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.media.service.ImageStorageService;
 import com.FoodtimeNeo.submission.dto.*;
 import com.FoodtimeNeo.submission.mapper.CatalogSubmissionMapper;
-import com.FoodtimeNeo.ai.service.SubmissionDiagnoseEvent;
+import com.FoodtimeNeo.common.event.SubmissionDiagnoseEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;

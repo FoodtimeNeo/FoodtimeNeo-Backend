@@ -2,7 +2,6 @@ package com.FoodtimeNeo.auth.verification;
 
 import com.FoodtimeNeo.auth.dto.EmailCodeRequest;
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.EmailVerificationProperties;
 import com.FoodtimeNeo.user.mapper.UserMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;

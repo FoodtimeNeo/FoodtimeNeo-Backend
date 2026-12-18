@@ -3,8 +3,8 @@ package com.FoodtimeNeo.auth.service;
 import com.FoodtimeNeo.auth.dto.RegisterRequest;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.config.PasswordConfig;
-import com.FoodtimeNeo.config.properties.RegistrationLimitsProperties;
-import com.FoodtimeNeo.config.properties.RegistrationMode;
+import com.FoodtimeNeo.auth.RegistrationLimitsProperties;
+import com.FoodtimeNeo.auth.RegistrationMode;
 import com.FoodtimeNeo.user.entity.NewUser;
 import com.FoodtimeNeo.user.mapper.UserMapper;
 import com.FoodtimeNeo.user.service.DefaultDisplayNameGenerator;
@@ -33,7 +33,7 @@ class RegistrationServiceTest {
         return new RegistrationService(users, encoder, new DefaultDisplayNameGenerator(), verification, invitations,
                 new RegistrationGate(new RegistrationLimitsProperties(RegistrationMode.OPEN, Duration.ofMinutes(15),
                         10, 10, 1000, "test:registration",
-                RegistrationLimitsProperties.DEFAULT_ALLOWED_EMAIL_DOMAINS)), Clock.systemUTC(), mock(com.FoodtimeNeo.user.lifecycle.EmailCooldowns.class), new com.FoodtimeNeo.auth.security.ParticipationPolicy(new com.FoodtimeNeo.config.properties.ParticipationProperties(true)));
+                RegistrationLimitsProperties.DEFAULT_ALLOWED_EMAIL_DOMAINS)), Clock.systemUTC(), mock(com.FoodtimeNeo.user.lifecycle.EmailCooldowns.class), new com.FoodtimeNeo.auth.security.ParticipationPolicy(new com.FoodtimeNeo.auth.security.ParticipationProperties(true)));
     }
     @Test
     void nonMainstreamEmailIsRejectedBeforeClaimingTheCode() {
@@ -43,7 +43,7 @@ class RegistrationServiceTest {
                 new RegistrationGate(new RegistrationLimitsProperties(RegistrationMode.OPEN,
                         Duration.ofMinutes(15), 10, 10, 1000, "test:registration",
                         RegistrationLimitsProperties.DEFAULT_ALLOWED_EMAIL_DOMAINS)),
-                Clock.systemUTC(), mock(com.FoodtimeNeo.user.lifecycle.EmailCooldowns.class), new com.FoodtimeNeo.auth.security.ParticipationPolicy(new com.FoodtimeNeo.config.properties.ParticipationProperties(true)));
+                Clock.systemUTC(), mock(com.FoodtimeNeo.user.lifecycle.EmailCooldowns.class), new com.FoodtimeNeo.auth.security.ParticipationPolicy(new com.FoodtimeNeo.auth.security.ParticipationProperties(true)));
         assertThatThrownBy(() -> service.register(
                 new RegisterRequest("someone@example.com", "Abc12345", "012345", null)))
                 .isInstanceOf(BusinessException.class)
@@ -63,7 +63,7 @@ class RegistrationServiceTest {
                 verification, invitations, new RegistrationGate(new RegistrationLimitsProperties(
                         RegistrationMode.OPEN, Duration.ofMinutes(15), 10, 10, 1000, "test:registration",
                 RegistrationLimitsProperties.DEFAULT_ALLOWED_EMAIL_DOMAINS)),
-                Clock.systemUTC(), mock(com.FoodtimeNeo.user.lifecycle.EmailCooldowns.class), new com.FoodtimeNeo.auth.security.ParticipationPolicy(new com.FoodtimeNeo.config.properties.ParticipationProperties(true)));
+                Clock.systemUTC(), mock(com.FoodtimeNeo.user.lifecycle.EmailCooldowns.class), new com.FoodtimeNeo.auth.security.ParticipationPolicy(new com.FoodtimeNeo.auth.security.ParticipationProperties(true)));
 
         var response = service.register(new RegisterRequest("someone@gmail.com", "Abc12345", "012345", null));
 

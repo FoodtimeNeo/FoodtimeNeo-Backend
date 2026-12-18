@@ -13,6 +13,7 @@ import org.springframework.session.web.http.SessionRepositoryFilter;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
+import com.FoodtimeNeo.common.web.SecurityErrorWriter;
 
 /** Session loading/saving happens outside MVC exception handlers; translate infrastructure failures here. */
 @Component

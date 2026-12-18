@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.media.service;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.StorageQuotaProperties;
+import com.FoodtimeNeo.media.StorageQuotaProperties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;

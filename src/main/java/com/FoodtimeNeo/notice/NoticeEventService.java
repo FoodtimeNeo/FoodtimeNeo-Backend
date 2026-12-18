@@ -1,5 +1,6 @@
 package com.FoodtimeNeo.notice;
 
+import com.FoodtimeNeo.notification.NotificationBaselineInitializer;
 import com.FoodtimeNeo.notification.NotificationCategory;
 import com.FoodtimeNeo.notification.NotificationPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,7 +15,7 @@ import java.util.UUID;
 
 /** Lazily materializes eligible notice events for one account; never for drafts/future/expired notices. */
 @Service
-public class NoticeEventService {
+public class NoticeEventService implements NotificationBaselineInitializer {
     private final JdbcTemplate jdbc;
     private final NotificationPublisher notifications;
     private final Clock clock;
@@ -25,6 +26,7 @@ public class NoticeEventService {
         this.clock = clock;
     }
 
+    @Override
     @Transactional
     public Set<UUID> ensureVisible(UUID user) {
         var now = clock.instant();

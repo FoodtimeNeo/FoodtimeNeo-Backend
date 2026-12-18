@@ -2,7 +2,7 @@ package com.FoodtimeNeo.auth.security;
 
 import com.FoodtimeNeo.auth.service.LoginRateLimiter;
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.AuthProperties;
+import com.FoodtimeNeo.auth.AuthProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -14,6 +14,7 @@ import java.time.Duration;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import com.FoodtimeNeo.common.web.SecurityErrorWriter;
 
 class LoginInfrastructureTest {
     @Test

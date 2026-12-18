@@ -1,6 +1,6 @@
 package com.FoodtimeNeo.integration;
 
-import com.FoodtimeNeo.config.properties.DailyRecommendationProperties;
+import com.FoodtimeNeo.recommendation.DailyRecommendationProperties;
 import com.FoodtimeNeo.recommendation.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;

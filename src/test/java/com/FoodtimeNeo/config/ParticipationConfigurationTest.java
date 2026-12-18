@@ -1,6 +1,6 @@
 package com.FoodtimeNeo.config;
 
-import com.FoodtimeNeo.config.properties.ParticipationProperties;
+import com.FoodtimeNeo.auth.security.ParticipationProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;

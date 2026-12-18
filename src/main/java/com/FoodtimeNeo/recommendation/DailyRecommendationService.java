@@ -1,6 +1,5 @@
 package com.FoodtimeNeo.recommendation;
 
-import com.FoodtimeNeo.config.properties.DailyRecommendationProperties;
 import com.FoodtimeNeo.recommendation.dto.DailyRecommendationResponse;
 import com.FoodtimeNeo.recommendation.dto.RecommendedStallResponse;
 import org.slf4j.Logger;

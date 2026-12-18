@@ -61,7 +61,7 @@ public class CommunityPostService {
         }
         UUID id = posts.create(userId,body,verified,aiEnabled);
         if(id==null) return retry(posts.request(userId,body.clientRequestId()),body);
-        if(aiEnabled) events.publishEvent(new com.FoodtimeNeo.ai.service.SubmissionDiagnoseEvent("community-post", id));
+        if(aiEnabled) events.publishEvent(new com.FoodtimeNeo.common.event.SubmissionDiagnoseEvent("community-post", id));
         return Map.of("id", id);
     }
 

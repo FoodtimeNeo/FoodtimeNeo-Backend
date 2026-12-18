@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.ai.service;
 
 import com.FoodtimeNeo.ai.dto.AiVerdict;
-import com.FoodtimeNeo.config.properties.SingleModerationProperties;
+import com.FoodtimeNeo.ai.SingleModerationProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;

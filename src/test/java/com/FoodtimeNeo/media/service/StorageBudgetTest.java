@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.media.service;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.StorageQuotaProperties;
+import com.FoodtimeNeo.media.StorageQuotaProperties;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.*;

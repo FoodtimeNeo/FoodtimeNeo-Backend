@@ -3,7 +3,7 @@ import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.media.dto.*;
 import com.FoodtimeNeo.media.mapper.ImageSubmissionStore;
-import com.FoodtimeNeo.ai.service.SubmissionDiagnoseEvent;
+import com.FoodtimeNeo.common.event.SubmissionDiagnoseEvent;
 import com.FoodtimeNeo.review.mapper.PublishedReviewMapper;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import org.springframework.context.ApplicationEventPublisher;

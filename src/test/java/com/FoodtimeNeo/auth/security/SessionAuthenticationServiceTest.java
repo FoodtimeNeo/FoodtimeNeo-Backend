@@ -1,6 +1,6 @@
 package com.FoodtimeNeo.auth.security;
 
-import com.FoodtimeNeo.config.properties.AuthProperties;
+import com.FoodtimeNeo.auth.AuthProperties;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import com.FoodtimeNeo.user.mapper.UserMapper;
 import org.junit.jupiter.api.AfterEach;
@@ -23,7 +23,7 @@ class SessionAuthenticationServiceTest {
             "active", now.minusSeconds(100));
     private final SessionAuthenticationService sessions = new SessionAuthenticationService(users,
             new HttpSessionSecurityContextRepository(), new AuthProperties(Duration.ofDays(7), Duration.ofMinutes(45), false,
-            Duration.ofMinutes(15), 10, 100, "test:auth"), Clock.fixed(now, ZoneOffset.UTC), new com.FoodtimeNeo.auth.security.ParticipationPolicy(new com.FoodtimeNeo.config.properties.ParticipationProperties(true)));
+            Duration.ofMinutes(15), 10, 100, "test:auth"), Clock.fixed(now, ZoneOffset.UTC), new com.FoodtimeNeo.auth.security.ParticipationPolicy(new com.FoodtimeNeo.auth.security.ParticipationProperties(true)));
 
     @AfterEach
     void clearContext() { SecurityContextHolder.clearContext(); }
@@ -103,7 +103,7 @@ class SessionAuthenticationServiceTest {
         var open = new SessionAuthenticationService(users, new HttpSessionSecurityContextRepository(),
                 new AuthProperties(Duration.ofDays(7), Duration.ofMinutes(45), false,
                         Duration.ofMinutes(15), 10, 100, "test:auth"), Clock.fixed(now, ZoneOffset.UTC),
-                new ParticipationPolicy(new com.FoodtimeNeo.config.properties.ParticipationProperties(false)));
+                new ParticipationPolicy(new com.FoodtimeNeo.auth.security.ParticipationProperties(false)));
         open.validate(principal, request);
         assertThat(((UserProfile)request.getAttribute(SessionAuthenticationService.CURRENT_USER)).role()).isEqualTo("user");
         assertThat(SecurityContextHolder.getContext().getAuthentication().getAuthorities())

@@ -32,8 +32,7 @@ public class CatalogCacheConfiguration {
         MethodInterceptor interceptor = invocation -> {
           // Device positions and position-dependent ordering are never shared or persisted.
           for (Object argument : invocation.getArguments()) {
-            if (argument instanceof com.FoodtimeNeo.search.SearchRequest search
-                    && (search.latitude() != null || search.longitude() != null || "distance".equals(search.sort()))) {
+            if (argument instanceof CacheBypassable bypassable && bypassable.bypassCache()) {
                 return invocation.proceed();
             }
           }

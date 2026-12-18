@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.auth.security;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.dashboard.OnlinePresence;
+import com.FoodtimeNeo.common.web.UserPresenceTracker;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -10,14 +10,15 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
+import com.FoodtimeNeo.common.web.SecurityErrorWriter;
 
 /** Installed only inside SecurityFilterChain, after context loading and before CSRF/authorization. */
 public class SessionValidationFilter extends OncePerRequestFilter {
     private final SessionAuthenticationService sessions;
     private final SecurityErrorWriter errors;
-    private final OnlinePresence presence;
+    private final UserPresenceTracker presence;
     public SessionValidationFilter(SessionAuthenticationService sessions, SecurityErrorWriter errors,
-                                   OnlinePresence presence) {
+                                   UserPresenceTracker presence) {
         this.sessions = sessions;
         this.errors = errors;
         this.presence = presence;

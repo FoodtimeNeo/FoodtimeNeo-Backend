@@ -1,8 +1,8 @@
 package com.FoodtimeNeo.media.service;
 
-import com.FoodtimeNeo.auth.security.RedisAttemptLimiter;
+import com.FoodtimeNeo.common.ratelimit.RedisAttemptLimiter;
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.UploadLimitsProperties;
+import com.FoodtimeNeo.media.UploadLimitsProperties;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;

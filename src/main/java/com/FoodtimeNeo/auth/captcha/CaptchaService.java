@@ -1,7 +1,6 @@
 package com.FoodtimeNeo.auth.captcha;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.CaptchaProperties;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 

@@ -1,10 +1,10 @@
 package com.FoodtimeNeo.user.lifecycle;
 
-import com.FoodtimeNeo.auth.security.RedisAttemptLimiter;
+import com.FoodtimeNeo.common.ratelimit.RedisAttemptLimiter;
 import com.FoodtimeNeo.auth.verification.EmailRateLimitException;
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.AuthProperties;
-import com.FoodtimeNeo.config.properties.EmailVerificationProperties;
+import com.FoodtimeNeo.auth.AuthProperties;
+import com.FoodtimeNeo.auth.verification.EmailVerificationProperties;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import com.FoodtimeNeo.user.service.ProfileService;
 import org.slf4j.*;

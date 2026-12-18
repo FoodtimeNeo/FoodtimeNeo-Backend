@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.submission.service;
 
-import com.FoodtimeNeo.auth.security.RedisAttemptLimiter;
-import com.FoodtimeNeo.config.properties.SubmissionLimitsProperties;
+import com.FoodtimeNeo.common.ratelimit.RedisAttemptLimiter;
+import com.FoodtimeNeo.submission.SubmissionLimitsProperties;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;

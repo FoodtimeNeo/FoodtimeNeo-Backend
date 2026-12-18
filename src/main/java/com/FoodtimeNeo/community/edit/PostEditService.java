@@ -46,7 +46,7 @@ public class PostEditService {
         store.snapshot(id,target.revision());store.replace(id,input,ai);
         for(int i=0;i<verified.size();i++)store.image(id,i,verified.get(i));
         store.receipt(id,input.clientRequestId(),hash,target.revision()+1,true);
-        if(ai)events.publishEvent(new com.FoodtimeNeo.ai.service.SubmissionDiagnoseEvent("community-post",id));
+        if(ai)events.publishEvent(new com.FoodtimeNeo.common.event.SubmissionDiagnoseEvent("community-post",id));
         return new Result(id,target.revision()+1,true);
     }
     private static String hash(String value) {

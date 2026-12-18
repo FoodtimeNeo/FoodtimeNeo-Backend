@@ -1,7 +1,6 @@
 package com.FoodtimeNeo.auth.reset;
 
 import com.FoodtimeNeo.auth.dto.*;
-import com.FoodtimeNeo.config.properties.*;
 import com.FoodtimeNeo.user.entity.LoginAccount;
 import com.FoodtimeNeo.user.mapper.UserMapper;
 import org.junit.jupiter.api.Test;
@@ -13,6 +12,7 @@ import java.time.*;
 import java.util.UUID;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import com.FoodtimeNeo.auth.verification.EmailVerificationProperties;
 
 class PasswordResetServiceTest {
     final PasswordResetStore store=mock(PasswordResetStore.class);

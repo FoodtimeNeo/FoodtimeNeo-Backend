@@ -1,7 +1,6 @@
 package com.FoodtimeNeo.auth.reset;
 
-import com.FoodtimeNeo.config.properties.EmailVerificationProperties;
-import com.FoodtimeNeo.config.properties.PasswordResetProperties;
+import com.FoodtimeNeo.auth.verification.EmailVerificationProperties;
 import com.FoodtimeNeo.user.entity.LoginAccount;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;

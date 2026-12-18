@@ -1,6 +1,6 @@
 package com.FoodtimeNeo.media.service;
 
-import com.FoodtimeNeo.config.properties.StorageCleanupProperties;
+import com.FoodtimeNeo.media.StorageCleanupProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;

@@ -1,7 +1,6 @@
 package com.FoodtimeNeo.notification;
 
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.notice.NoticeEventService;
 import com.FoodtimeNeo.notification.NotificationDtos.Event;
 import com.FoodtimeNeo.notification.NotificationDtos.EventPage;
 import com.FoodtimeNeo.notification.NotificationDtos.Preference;
@@ -18,9 +17,9 @@ import java.util.UUID;
 public class NotificationService {
     private static final int MAX_EVENTS = 100;
     private final NotificationStore notifications;
-    private final NoticeEventService notices;
+    private final NotificationBaselineInitializer notices;
 
-    public NotificationService(NotificationStore notifications, NoticeEventService notices) {
+    public NotificationService(NotificationStore notifications, NotificationBaselineInitializer notices) {
         this.notifications = notifications;
         this.notices = notices;
     }

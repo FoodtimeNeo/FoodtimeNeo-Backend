@@ -2,8 +2,8 @@ package com.FoodtimeNeo.auth.service;
 
 import com.FoodtimeNeo.auth.dto.RegisterRequest;
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.RegistrationLimitsProperties;
-import com.FoodtimeNeo.config.properties.RegistrationMode;
+import com.FoodtimeNeo.auth.RegistrationLimitsProperties;
+import com.FoodtimeNeo.auth.RegistrationMode;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;

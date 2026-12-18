@@ -4,8 +4,8 @@ import com.FoodtimeNeo.ai.dto.AiVerdict;
 import com.FoodtimeNeo.ai.mapper.AiModerationStore;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.community.mapper.CommunityStore;
-import com.FoodtimeNeo.config.properties.AiTriageProperties;
-import com.FoodtimeNeo.config.properties.SingleModerationProperties;
+import com.FoodtimeNeo.ai.AiTriageProperties;
+import com.FoodtimeNeo.ai.SingleModerationProperties;
 import com.FoodtimeNeo.media.service.ImageStorageService;
 import com.FoodtimeNeo.moderation.service.ModerationService;
 import org.slf4j.Logger;
@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import com.FoodtimeNeo.common.event.SubmissionDiagnoseEvent;
 
 /**
  * Async triage with a review chain: the fast primary model screens everything,

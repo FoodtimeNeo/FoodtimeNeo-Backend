@@ -1,7 +1,5 @@
 package com.FoodtimeNeo.common.web;
 
-import com.FoodtimeNeo.auth.security.SecurityErrorWriter;
-import com.FoodtimeNeo.config.properties.RequestProtectionProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,8 +1,7 @@
 package com.FoodtimeNeo.config;
 
-import com.FoodtimeNeo.config.properties.CorsProperties;
 import com.FoodtimeNeo.config.validation.ProductionConfigurationValidator;
-import com.FoodtimeNeo.config.properties.EmailVerificationProperties;
+import com.FoodtimeNeo.auth.verification.EmailVerificationProperties;
 import com.FoodtimeNeo.config.validation.MailConfigurationValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

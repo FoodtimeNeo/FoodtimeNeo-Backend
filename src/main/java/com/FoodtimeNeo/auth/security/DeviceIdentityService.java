@@ -1,6 +1,6 @@
 package com.FoodtimeNeo.auth.security;
 
-import com.FoodtimeNeo.config.properties.AuthProperties;
+import com.FoodtimeNeo.auth.AuthProperties;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

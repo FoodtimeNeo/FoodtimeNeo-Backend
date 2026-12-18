@@ -4,7 +4,7 @@ import com.FoodtimeNeo.ai.dto.AiModelMapResponse;
 import com.FoodtimeNeo.ai.dto.UpdateAiModelMappingRequest;
 import com.FoodtimeNeo.ai.service.AiModelRouter;
 import com.FoodtimeNeo.auth.security.SessionAuthenticationService;
-import com.FoodtimeNeo.config.properties.SingleModerationProperties;
+import com.FoodtimeNeo.ai.SingleModerationProperties;
 import com.FoodtimeNeo.common.api.ApiResponse;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.user.entity.UserProfile;

@@ -1,6 +1,6 @@
 package com.FoodtimeNeo.config;
 
-import com.FoodtimeNeo.config.properties.PasswordChangeProperties;
+import com.FoodtimeNeo.auth.PasswordChangeProperties;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import java.time.Duration;

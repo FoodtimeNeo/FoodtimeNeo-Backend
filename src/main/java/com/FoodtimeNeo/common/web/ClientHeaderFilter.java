@@ -1,8 +1,6 @@
 package com.FoodtimeNeo.common.web;
 
 import com.FoodtimeNeo.common.api.ApiResponse;
-import com.FoodtimeNeo.config.properties.ClientHeaderMode;
-import com.FoodtimeNeo.config.properties.ClientHeaderProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

@@ -2,7 +2,7 @@ package com.FoodtimeNeo.invitation.service;
 
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.InvitationProperties;
+import com.FoodtimeNeo.invitation.InvitationProperties;
 import com.FoodtimeNeo.invitation.dto.*;
 import com.FoodtimeNeo.invitation.entity.InvitationCode;
 import com.FoodtimeNeo.invitation.mapper.InvitationCodeStore;

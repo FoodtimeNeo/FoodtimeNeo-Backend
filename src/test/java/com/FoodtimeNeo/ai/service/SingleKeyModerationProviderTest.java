@@ -1,7 +1,7 @@
 package com.FoodtimeNeo.ai.service;
 
 import com.FoodtimeNeo.ai.dto.AiVerdict;
-import com.FoodtimeNeo.config.properties.SingleModerationProperties;
+import com.FoodtimeNeo.ai.SingleModerationProperties;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

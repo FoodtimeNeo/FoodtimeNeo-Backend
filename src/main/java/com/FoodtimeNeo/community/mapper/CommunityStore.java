@@ -1,6 +1,7 @@
 package com.FoodtimeNeo.community.mapper;
 
 import com.FoodtimeNeo.community.dto.CommunityCommentResponse;
+import com.FoodtimeNeo.community.dto.CommunityNoteSearchHit;
 import com.FoodtimeNeo.community.dto.CommunityPostResponse;
 import com.FoodtimeNeo.community.dto.CommunityAuthorResponse;
 import com.FoodtimeNeo.community.service.CommunityCursor;
@@ -100,7 +101,7 @@ public class CommunityStore {
     }
 
     /** Dedicated search projection; pin reservation and feed cursors do not affect search ranking. */
-    public com.FoodtimeNeo.common.api.PageResponse<com.FoodtimeNeo.search.NoteSearchService.Note> search(
+    public com.FoodtimeNeo.common.api.PageResponse<CommunityNoteSearchHit> search(
             UUID viewer, String q, String sort, String type, List<UUID> halls, Map<UUID, Double> distances,
             com.FoodtimeNeo.common.api.PageRequest page) {
         var params = new org.springframework.jdbc.core.namedparam.MapSqlParameterSource()
@@ -129,7 +130,7 @@ public class CommunityStore {
                 + ",EXISTS(SELECT 1 FROM foodtime.community_post_likes WHERE user_id=:viewer AND post_id=p.id) liked"
                 + ",EXISTS(SELECT 1 FROM foodtime.community_favorites WHERE user_id=:viewer AND post_id=p.id) favorited "
                 + POST_JOINS + where + " ORDER BY " + order + " LIMIT :limit OFFSET :offset", params,
-                (r,n) -> new com.FoodtimeNeo.search.NoteSearchService.Note(row(r,viewer),r.getObject("search_distance",Double.class),r.getString("search_hall_name")));
+                (r,n) -> new CommunityNoteSearchHit(row(r,viewer),r.getObject("search_distance",Double.class),r.getString("search_hall_name")));
         return com.FoodtimeNeo.common.api.PageResponse.of(items,total,page);
     }
 

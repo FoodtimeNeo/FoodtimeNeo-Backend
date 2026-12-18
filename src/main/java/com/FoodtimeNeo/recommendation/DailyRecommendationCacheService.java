@@ -1,6 +1,5 @@
 package com.FoodtimeNeo.recommendation;
 
-import com.FoodtimeNeo.config.properties.DailyRecommendationProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;

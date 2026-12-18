@@ -1,6 +1,5 @@
 package com.FoodtimeNeo.common.web;
 
-import com.FoodtimeNeo.config.properties.MonitoringProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

@@ -32,10 +32,10 @@ class EmailVerificationControllerTest {
         mvc = MockMvcBuilders.standaloneSetup(new EmailVerificationController(service,
                         mock(com.FoodtimeNeo.auth.service.RegistrationRateLimiter.class), devices,
                         new com.FoodtimeNeo.auth.service.RegistrationGate(
-                                new com.FoodtimeNeo.config.properties.RegistrationLimitsProperties(
-                                        com.FoodtimeNeo.config.properties.RegistrationMode.OPEN,
+                                new com.FoodtimeNeo.auth.RegistrationLimitsProperties(
+                                        com.FoodtimeNeo.auth.RegistrationMode.OPEN,
                                         java.time.Duration.ofMinutes(15), 10, 10, 1000, "test:registration",
-                com.FoodtimeNeo.config.properties.RegistrationLimitsProperties.DEFAULT_ALLOWED_EMAIL_DOMAINS)), mock(com.FoodtimeNeo.user.lifecycle.EmailCooldowns.class)))
+                com.FoodtimeNeo.auth.RegistrationLimitsProperties.DEFAULT_ALLOWED_EMAIL_DOMAINS)), mock(com.FoodtimeNeo.user.lifecycle.EmailCooldowns.class)))
                 .setControllerAdvice(new AuthExceptionHandler(), new GlobalExceptionHandler()).build();
     }
 

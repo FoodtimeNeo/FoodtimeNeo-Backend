@@ -1,6 +1,6 @@
 package com.FoodtimeNeo.config.validation;
 
-import com.FoodtimeNeo.config.properties.EmailVerificationProperties;
+import com.FoodtimeNeo.auth.verification.EmailVerificationProperties;
 import org.springframework.core.env.Environment;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.mail.autoconfigure.MailProperties;

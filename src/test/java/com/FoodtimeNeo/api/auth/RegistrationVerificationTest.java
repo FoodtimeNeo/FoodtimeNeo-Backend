@@ -7,7 +7,7 @@ import com.FoodtimeNeo.auth.verification.MailboxVerifier;
 import com.FoodtimeNeo.auth.security.DeviceIdentityService;
 import com.FoodtimeNeo.common.exception.GlobalExceptionHandler;
 import com.FoodtimeNeo.config.PasswordConfig;
-import com.FoodtimeNeo.config.properties.EmailVerificationProperties;
+import com.FoodtimeNeo.auth.verification.EmailVerificationProperties;
 import com.FoodtimeNeo.invitation.service.InvitationService;
 import com.FoodtimeNeo.user.entity.NewUser;
 import com.FoodtimeNeo.user.mapper.UserMapper;
@@ -45,11 +45,11 @@ class RegistrationVerificationTest {
         var registration = new RegistrationService(users, passwords, new DefaultDisplayNameGenerator(), verification,
                 mock(InvitationService.class),
                 new com.FoodtimeNeo.auth.service.RegistrationGate(
-                        new com.FoodtimeNeo.config.properties.RegistrationLimitsProperties(
-                                com.FoodtimeNeo.config.properties.RegistrationMode.OPEN,
+                        new com.FoodtimeNeo.auth.RegistrationLimitsProperties(
+                                com.FoodtimeNeo.auth.RegistrationMode.OPEN,
                                 Duration.ofMinutes(15), 10, 10, 1000, "test:registration",
-                com.FoodtimeNeo.config.properties.RegistrationLimitsProperties.DEFAULT_ALLOWED_EMAIL_DOMAINS)),
-                Clock.systemUTC(), mock(com.FoodtimeNeo.user.lifecycle.EmailCooldowns.class), new com.FoodtimeNeo.auth.security.ParticipationPolicy(new com.FoodtimeNeo.config.properties.ParticipationProperties(true)));
+                com.FoodtimeNeo.auth.RegistrationLimitsProperties.DEFAULT_ALLOWED_EMAIL_DOMAINS)),
+                Clock.systemUTC(), mock(com.FoodtimeNeo.user.lifecycle.EmailCooldowns.class), new com.FoodtimeNeo.auth.security.ParticipationPolicy(new com.FoodtimeNeo.auth.security.ParticipationProperties(true)));
         return MockMvcBuilders.standaloneSetup(new RegistrationController(registration,
                         mock(com.FoodtimeNeo.auth.service.RegistrationRateLimiter.class), devices))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();

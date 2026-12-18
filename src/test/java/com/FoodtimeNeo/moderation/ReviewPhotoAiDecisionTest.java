@@ -4,7 +4,7 @@ import com.FoodtimeNeo.ai.dto.AiVerdict;
 import com.FoodtimeNeo.ai.mapper.AiModerationStore;
 import com.FoodtimeNeo.community.mapper.CommunityStore;
 import com.FoodtimeNeo.community.service.CommunityNotificationService;
-import com.FoodtimeNeo.config.properties.AiTriageProperties;
+import com.FoodtimeNeo.ai.AiTriageProperties;
 import com.FoodtimeNeo.moderation.dto.ModerationItem;
 import com.FoodtimeNeo.moderation.mapper.ModerationStore;
 import com.FoodtimeNeo.moderation.service.ModerationService;

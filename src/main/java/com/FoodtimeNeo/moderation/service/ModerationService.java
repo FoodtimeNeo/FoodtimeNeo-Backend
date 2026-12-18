@@ -4,7 +4,7 @@ import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.ai.dto.AiVerdict;
 import com.FoodtimeNeo.ai.mapper.AiModerationStore;
-import com.FoodtimeNeo.config.properties.AiTriageProperties;
+import com.FoodtimeNeo.ai.AiTriageProperties;
 import com.FoodtimeNeo.community.mapper.CommunityStore;
 import com.FoodtimeNeo.moderation.dto.*;
 import com.FoodtimeNeo.moderation.mapper.ModerationStore;

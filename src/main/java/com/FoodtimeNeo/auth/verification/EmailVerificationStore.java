@@ -1,6 +1,5 @@
 package com.FoodtimeNeo.auth.verification;
 
-import com.FoodtimeNeo.config.properties.EmailVerificationProperties;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;

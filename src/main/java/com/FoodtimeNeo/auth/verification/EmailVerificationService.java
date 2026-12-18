@@ -3,7 +3,6 @@ package com.FoodtimeNeo.auth.verification;
 import com.FoodtimeNeo.auth.dto.EmailCodeRequest;
 import com.FoodtimeNeo.auth.dto.EmailCodeResponse;
 import com.FoodtimeNeo.common.exception.BusinessException;
-import com.FoodtimeNeo.config.properties.EmailVerificationProperties;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;

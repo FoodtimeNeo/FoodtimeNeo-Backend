@@ -1,7 +1,5 @@
 package com.FoodtimeNeo.common.web;
 
-import com.FoodtimeNeo.config.properties.ClientHeaderMode;
-import com.FoodtimeNeo.config.properties.ClientHeaderProperties;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

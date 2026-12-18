@@ -1,6 +1,5 @@
 package com.FoodtimeNeo.recommendation;
 
-import com.FoodtimeNeo.config.properties.DailyRecommendationProperties;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;

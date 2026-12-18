@@ -3,6 +3,7 @@ package com.FoodtimeNeo.api.search;
 import com.FoodtimeNeo.auth.security.SessionAuthenticationService;
 import com.FoodtimeNeo.common.api.*;
 import com.FoodtimeNeo.common.web.EndpointRateLimiter;
+import com.FoodtimeNeo.community.dto.CommunityNoteSearchHit;
 import com.FoodtimeNeo.search.*;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import jakarta.servlet.http.HttpServletRequest;
@@ -57,7 +58,7 @@ public class SearchController {
         return ApiResponse.success(catalog.dishes(request));
     }
     @PostMapping("/notes/query")
-    public ApiResponse<PageResponse<NoteSearchService.Note>> notes(@RequestBody SearchRequest body, HttpServletRequest request) {
+    public ApiResponse<PageResponse<CommunityNoteSearchHit>> notes(@RequestBody SearchRequest body, HttpServletRequest request) {
         limit(request);
         var user = (UserProfile) request.getAttribute(SessionAuthenticationService.CURRENT_USER);
         return ApiResponse.success(notes.search(user.id(), body));
