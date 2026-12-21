@@ -22,11 +22,24 @@ public final class DirectMessageDtos {
                                        @Schema(nullable = true) String lastMessage,
                                        @Schema(nullable = true) UUID lastSenderId,
                                        @Schema(nullable = true) Instant lastMessageAt,
-                                       long unreadCount, Instant updatedAt) { }
+                                       long lastMessageAtMs,
+                                       long unreadCount, Instant updatedAt, long updatedAtMs) {
+        public ConversationResponse(UUID id, Participant other, String lastMessage, UUID lastSenderId,
+                                    Instant lastMessageAt, long unreadCount, Instant updatedAt) {
+            this(id, other, lastMessage, lastSenderId, lastMessageAt,
+                    lastMessageAt == null ? 0L : lastMessageAt.toEpochMilli(),
+                    unreadCount, updatedAt, updatedAt == null ? 0L : updatedAt.toEpochMilli());
+        }
+    }
 
     @Schema(description = "私信正文")
     public record MessageResponse(UUID id, UUID conversationId, UUID senderId,
-                                  String content, Instant createdAt) { }
+                                  String content, Instant createdAt, long sentAtMs) {
+        public MessageResponse(UUID id, UUID conversationId, UUID senderId, String content, Instant createdAt) {
+            this(id, conversationId, senderId, content, createdAt,
+                    createdAt == null ? 0L : createdAt.toEpochMilli());
+        }
+    }
 
     @Schema(description = "按时间倒序取一页后转成正序返回，nextCursor 指向更早消息")
     public record MessagePage(List<MessageResponse> items, boolean hasMore,

@@ -96,7 +96,14 @@ public class AiModerationStore {
 
     public java.util.List<PendingCommunityPost> pendingCommunityPosts(int limit) {
         return jdbc.query("""
-                SELECT p.id, p.content_revision, p.title || E'\n' || p.content AS content FROM foodtime.community_posts p
+                SELECT p.id, p.content_revision,
+                       p.title || E'\n' || p.content || COALESCE((
+                           SELECT E'\n投票：' || pl.question || E'\n' ||
+                                  COALESCE((SELECT string_agg(o.label, E'\n' ORDER BY o.sort_order, o.id)
+                                            FROM foodtime.community_poll_options o WHERE o.poll_id = pl.id), '')
+                           FROM foodtime.community_post_polls pl WHERE pl.post_id = p.id
+                       ), '') AS content
+                FROM foodtime.community_posts p
                 WHERE p.status = 'pending' AND p.deleted_at IS NULL AND p.review_stage='ai_pending'
                 ORDER BY p.created_at ASC, p.id ASC LIMIT ?
                 """, (r, n) -> new PendingCommunityPost(r.getObject("id", java.util.UUID.class), r.getString("content"),r.getLong("content_revision")), limit);
@@ -105,7 +112,14 @@ public class AiModerationStore {
     /** Single pending community post without a verdict yet; empty when already diagnosed, decided or gone. */
     public java.util.Optional<PendingCommunityPost> pendingCommunityPost(java.util.UUID id) {
         var rows = jdbc.query("""
-                SELECT p.id, p.content_revision, p.title || E'\n' || p.content AS content FROM foodtime.community_posts p
+                SELECT p.id, p.content_revision,
+                       p.title || E'\n' || p.content || COALESCE((
+                           SELECT E'\n投票：' || pl.question || E'\n' ||
+                                  COALESCE((SELECT string_agg(o.label, E'\n' ORDER BY o.sort_order, o.id)
+                                            FROM foodtime.community_poll_options o WHERE o.poll_id = pl.id), '')
+                           FROM foodtime.community_post_polls pl WHERE pl.post_id = p.id
+                       ), '') AS content
+                FROM foodtime.community_posts p
                 WHERE p.id = ? AND p.status = 'pending' AND p.deleted_at IS NULL AND p.review_stage='ai_pending'
                 """, (r, n) -> new PendingCommunityPost(r.getObject("id", java.util.UUID.class), r.getString("content"),r.getLong("content_revision")), id);
         return rows.stream().findFirst();

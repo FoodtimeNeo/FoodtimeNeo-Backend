@@ -16,10 +16,15 @@ public final class NoticeDtos {
     private NoticeDtos() { }
 
     public record CurrentNoticeResponse(UUID id, String content, Instant createdTime,
-                                        boolean isRead, boolean dontShowAgain,Instant publishedAt,
-                                        Instant displayEndsAt,boolean isUpdate) {
+                                        boolean isRead, boolean dontShowAgain, Instant publishedAt,
+                                        @Schema(nullable = true) Instant displayEndsAt, boolean isUpdate,
+                                        @Schema(nullable = true) Instant recalledAt) {
+        public CurrentNoticeResponse(UUID id, String content, Instant createdTime, boolean isRead,
+                                     boolean dontShowAgain, Instant publishedAt, Instant displayEndsAt, boolean isUpdate) {
+            this(id, content, createdTime, isRead, dontShowAgain, publishedAt, displayEndsAt, isUpdate, null);
+        }
         public CurrentNoticeResponse(UUID id,String content,Instant createdTime,boolean isRead,boolean dontShowAgain) {
-            this(id,content,createdTime,isRead,dontShowAgain,createdTime,null,false);
+            this(id,content,createdTime,isRead,dontShowAgain,createdTime,null,false,null);
         }
     }
 
@@ -27,13 +32,32 @@ public final class NoticeDtos {
 
     public record ConfirmNoticeResponse(boolean isRead, boolean dontShowAgain) { }
     public record Schedule(Instant publishedAt,Instant displayStartsAt,Instant displayEndsAt,LocalDate expiresOn,
-                           boolean isUpdate,boolean published,boolean enabled) {}
+                           boolean isUpdate,boolean published,boolean enabled,
+                           Integer rolloutBatchSize,Integer rolloutIntervalMs) {
+        public Schedule(Instant publishedAt,Instant displayStartsAt,Instant displayEndsAt,LocalDate expiresOn,
+                        boolean isUpdate,boolean published,boolean enabled) {
+            this(publishedAt,displayStartsAt,displayEndsAt,expiresOn,isUpdate,published,enabled,null,null);
+        }
+    }
     public record MarkdownRequest(@NotBlank @Size(max=20000) String content,@Valid Schedule schedule) {
         public MarkdownRequest(String content){this(content,null);}
     }
     public record SettingsRequest(UUID noticeId) { }
     public record SettingsResponse(UUID noticeId) { }
     public record UnreadCountResponse(long unreadCount) { }
+
+    @Schema(description = "渐进式分批发布状态与服务器性能指标")
+    public record RolloutStatus(
+            String state,
+            int dispatchedCount,
+            int totalTargets,
+            @Schema(nullable = true) Integer batchSize,
+            @Schema(nullable = true) Integer intervalMs,
+            String serverLoadLevel,
+            double cpuLoad,
+            double memoryRatio,
+            @Schema(nullable = true) Instant nextAt,
+            @Schema(nullable = true) Instant completedAt) { }
 
     @Schema(description = "公告条目；seq 仅作兼容增量游标，id 才是身份标识")
     public record NoticeResponse(
@@ -42,7 +66,15 @@ public final class NoticeDtos {
             String body,
             Instant publishedAt,
             String content,Instant createdTime,Instant displayStartsAt,Instant displayEndsAt,
-            LocalDate expiresOn,boolean isUpdate,boolean published,boolean enabled,long seq,String status) {
+            LocalDate expiresOn,boolean isUpdate,boolean published,boolean enabled,long seq,String status,
+            @Schema(nullable = true) Instant recalledAt,
+            @Schema(nullable = true) RolloutStatus rollout) {
+        public NoticeResponse(UUID id,String title,String body,Instant publishedAt,
+                              String content,Instant createdTime,Instant displayStartsAt,Instant displayEndsAt,
+                              LocalDate expiresOn,boolean isUpdate,boolean published,boolean enabled,long seq,String status) {
+            this(id,title,body,publishedAt,content,createdTime,displayStartsAt,displayEndsAt,
+                    expiresOn,isUpdate,published,enabled,seq,status,null,null);
+        }
         public NoticeResponse(UUID id,String title,String body,Instant publishedAt,String content) {
             this(id,title,body,publishedAt,content,publishedAt,publishedAt,null,null,false,true,false,0,"paused");
         }

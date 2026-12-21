@@ -62,8 +62,8 @@ public class CommunityController {
     }
 
     @GetMapping("/authors/{id}")
-    public ApiResponse<com.FoodtimeNeo.community.dto.CommunityAuthorResponse> author(@PathVariable UUID id) {
-        return ApiResponse.success(posts.author(id));
+    public ApiResponse<com.FoodtimeNeo.community.dto.CommunityAuthorResponse> author(@PathVariable UUID id, HttpServletRequest request) {
+        return ApiResponse.success(posts.author(id, current(request).id()));
     }
 
     @GetMapping("/authors/{id}/posts")

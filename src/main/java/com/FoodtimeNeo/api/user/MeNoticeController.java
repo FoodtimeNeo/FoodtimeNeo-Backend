@@ -5,13 +5,18 @@ import com.FoodtimeNeo.common.api.ApiResponse;
 import com.FoodtimeNeo.common.api.PageRequest;
 import com.FoodtimeNeo.common.api.PageResponse;
 import com.FoodtimeNeo.notice.NoticeDtos;
+import com.FoodtimeNeo.notice.NoticeRolloutService;
 import com.FoodtimeNeo.notice.NoticeService;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.util.UUID;
 
 @RestController
@@ -19,7 +24,25 @@ import java.util.UUID;
 @SecurityRequirement(name = "sessionCookie")
 public class MeNoticeController {
     private final NoticeService notices;
-    public MeNoticeController(NoticeService notices) { this.notices = notices; }
+    private final NoticeRolloutService rollout;
+
+    public MeNoticeController(NoticeService notices) {
+        this(notices, null);
+    }
+
+    @Autowired
+    public MeNoticeController(NoticeService notices, NoticeRolloutService rollout) {
+        this.notices = notices;
+        this.rollout = rollout;
+    }
+
+    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @Operation(summary = "公告 SSE 实时推送流", description = "建立单向 SSE 连接，接收分批推送、时间戳与即时撤回事件")
+    public SseEmitter stream(HttpServletRequest request, HttpServletResponse response) {
+        response.setHeader("X-Accel-Buffering", "no");
+        UserProfile user = (UserProfile) request.getAttribute(SessionAuthenticationService.CURRENT_USER);
+        return rollout.openStream(user.id());
+    }
 
     @GetMapping("/current-set")
     public ApiResponse<java.util.List<NoticeDtos.CurrentNoticeResponse>> currentSet(HttpServletRequest request) {
