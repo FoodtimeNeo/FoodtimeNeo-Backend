@@ -32,7 +32,7 @@ class CommunityPublicationIT extends IntegrationApiSupport {
   assertThat(admin.call("POST","/api/v1/admin/community/posts/"+id,Map.of("action","approve")).statusCode()).isEqualTo(200);
   assertThat(viewer.image(image).statusCode()).isEqualTo(200);
   var publishedImage=viewer.image(image);
-  assertThat(publishedImage.headers().firstValue("Cache-Control").orElseThrow()).contains("private", "max-age=300", "must-revalidate");
+  assertThat(publishedImage.headers().firstValue("Cache-Control").orElseThrow()).contains("private", "max-age=3600", "must-revalidate");
   assertThat(publishedImage.headers().allValues("Vary").toString()).contains("Cookie");
   var thumbnail=viewer.image(image+"?size=thumb");
   assertThat(thumbnail.statusCode()).isEqualTo(200);
