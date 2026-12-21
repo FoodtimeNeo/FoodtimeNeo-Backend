@@ -106,6 +106,17 @@ class CommunitySafetyIT extends IntegrationApiSupport {
                 .statusCode()).isEqualTo(200);
         assertThat(author.call("POST", REPORTS, report).statusCode()).isEqualTo(404);
         assertThat(reporter.call("POST", REPORTS, report).statusCode()).isEqualTo(200);
+
+        // 支持直接举报违规用户
+        var userReport = Map.of("targetType", "user", "targetId", owner.id(), "reason", "主页简介广告骚扰");
+        assertThat(author.call("POST", REPORTS, userReport).statusCode()).isEqualTo(404);
+        assertThat(reporter.call("POST", REPORTS, userReport).statusCode()).isEqualTo(200);
+        Browser superadmin = login(account("superadmin"));
+        var queue = body(superadmin.call("GET", QUEUE, null)).path("data").path("items");
+        assertThat(queue).anySatisfy(row -> {
+            assertThat(row.path("targetType").asString()).isEqualTo("user");
+            assertThat(row.path("targetUserId").asString()).isEqualTo(owner.id().toString());
+        });
     }
 
     private String block(Account account) {

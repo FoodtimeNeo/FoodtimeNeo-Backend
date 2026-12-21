@@ -111,4 +111,29 @@ class FollowServiceTest {
                 .isEqualTo("USER_NOT_FOUND");
         verify(store, never()).following(any(), any(), anyInt(), anyLong());
     }
+
+    @Test
+    void blockedUsersCannotFollowOrInspectFollowStatus() {
+        var safety = mock(com.FoodtimeNeo.safety.SafetyStore.class);
+        var guarded = new FollowService(store, limiter, safety);
+        when(store.targetActive(targetId)).thenReturn(true);
+        when(safety.blockedBy(targetId, actorId)).thenReturn(true);
+
+        assertThatThrownBy(() -> guarded.status(actor, targetId))
+                .isInstanceOf(BusinessException.class)
+                .extracting(FollowServiceTest::codeOf)
+                .isEqualTo("AUTHOR_BLOCKED");
+        assertThatThrownBy(() -> guarded.follow(actor, targetId, IP))
+                .isInstanceOf(BusinessException.class)
+                .extracting(FollowServiceTest::codeOf)
+                .isEqualTo("AUTHOR_BLOCKED");
+
+        when(safety.blockedBy(targetId, actorId)).thenReturn(false);
+        when(safety.blockedBy(actorId, targetId)).thenReturn(true);
+        assertThatThrownBy(() -> guarded.follow(actor, targetId, IP))
+                .isInstanceOf(BusinessException.class)
+                .extracting(FollowServiceTest::codeOf)
+                .isEqualTo("VALIDATION_ERROR");
+        verify(store, never()).follow(any(), any());
+    }
 }

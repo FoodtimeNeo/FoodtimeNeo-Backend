@@ -48,7 +48,7 @@ public class SafetyController {
         return ApiResponse.success(safety.setBlock(actor(request), id, false));
     }
 
-    public record ReportRequest(@NotBlank @Pattern(regexp = "post|comment|message") String targetType,
+    public record ReportRequest(@NotBlank @Pattern(regexp = "post|comment|message|user") String targetType,
                                 @NotNull UUID targetId,
                                 @NotBlank @Size(max = 500) String reason) {}
 

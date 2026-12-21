@@ -1,5 +1,6 @@
 package com.FoodtimeNeo.community.mapper;
 
+import com.FoodtimeNeo.community.dto.CreatePostRequest;
 import com.FoodtimeNeo.community.dto.CommunityCommentResponse;
 import com.FoodtimeNeo.community.dto.CommunityPostResponse;
 import com.FoodtimeNeo.community.dto.CommunityAuthorResponse;
@@ -25,7 +26,18 @@ public class CommunityStore {
             (SELECT COALESCE(array_agg(image_url ORDER BY sort_order, id), '{}') FROM foodtime.community_post_images WHERE post_id = p.id) AS images,
             (SELECT COALESCE(jsonb_agg(jsonb_build_object('id',id,'url',image_url,'width',width,'height',height,'sortOrder',sort_order) ORDER BY sort_order,id),'[]')::text FROM foodtime.community_post_images WHERE post_id=p.id) AS image_details,
             r.content AS repost_content, ru.display_name AS repost_author,
-            d.id AS linked_dish_id, d.name AS linked_dish_name, ds.id AS linked_stall_id, dh.id AS linked_hall_id""";
+            d.id AS linked_dish_id, d.name AS linked_dish_name, ds.id AS linked_stall_id, dh.id AS linked_hall_id,
+            p.poll_locked,
+            (SELECT jsonb_build_object(
+                'id', pl.id,
+                'question', pl.question,
+                'totalVotes', pl.total_votes,
+                'resultsVisible', false,
+                'options', COALESCE((SELECT jsonb_agg(
+                    jsonb_build_object('id', o.id, 'label', o.label, 'sortOrder', o.sort_order)
+                    ORDER BY o.sort_order, o.id)
+                    FROM foodtime.community_poll_options o WHERE o.poll_id = pl.id), '[]'::jsonb)
+            )::text FROM foodtime.community_post_polls pl WHERE pl.post_id = p.id) AS poll_detail""";
     private static final String POST_JOINS = """
             FROM foodtime.community_posts p JOIN foodtime.users u ON u.id = p.user_id
             LEFT JOIN foodtime.community_posts r ON r.id = p.repost_of_id AND r.status='approved' AND r.deleted_at IS NULL
@@ -44,11 +56,15 @@ public class CommunityStore {
                 (r,n)->r.getObject(1,UUID.class),userId,requestId).stream().findFirst().orElse(null);
     }
 
-    public boolean sameRequest(UUID id, com.FoodtimeNeo.community.dto.CreatePostRequest body) {
+    public boolean sameRequest(UUID id, CreatePostRequest body) {
+        String pollJson = body.poll() == null ? "null" : JSON.writeValueAsString(pollPayload(body.poll()));
         return Boolean.TRUE.equals(jdbc.queryForObject("""
-                SELECT create_payload=jsonb_build_object('title',?::text,'content',?::text,'repostOfId',?::uuid,
-                       'dishId',?::uuid,'imageUrls',?::jsonb) FROM foodtime.community_posts WHERE id=?
-                """, Boolean.class,body.title(),body.content(),body.repostOfId(),body.dishId(),JSON.writeValueAsString(body.imageUrls()),id));
+                SELECT (create_payload - 'poll')=jsonb_build_object('title',?::text,'content',?::text,'repostOfId',?::uuid,
+                       'dishId',?::uuid,'imageUrls',?::jsonb)
+                   AND COALESCE(create_payload->'poll','null'::jsonb)=?::jsonb
+                FROM foodtime.community_posts WHERE id=?
+                """, Boolean.class, body.title(), body.content(), body.repostOfId(), body.dishId(),
+                JSON.writeValueAsString(body.imageUrls()), pollJson, id));
     }
 
     public boolean lockVisibleDish(UUID dishId) {
@@ -68,11 +84,34 @@ public class CommunityStore {
             jdbc.update("INSERT INTO foodtime.community_post_images(id,post_id,image_url,sort_order,width,height) VALUES(?,?,?,?,?,?)",
                     UUID.randomUUID(),id,image.imageUrl(),i,image.width(),image.height());
         }
+        if (body.poll() != null) {
+            insertPoll(id, body.poll());
+        }
         return id;
     }
 
-    private String creationPayload(com.FoodtimeNeo.community.dto.CreatePostRequest body) {
-        var values=new java.util.LinkedHashMap<String,Object>();values.put("title",body.title());values.put("content",body.content());values.put("repostOfId",body.repostOfId());values.put("dishId",body.dishId());values.put("imageUrls",body.imageUrls());
+    public void insertPoll(UUID postId, CreatePostRequest.PollRequest poll) {
+        UUID pollId = UUID.randomUUID();
+        jdbc.update("INSERT INTO foodtime.community_post_polls(id,post_id,question) VALUES(?,?,?)",
+                pollId, postId, poll.question());
+        for (int i = 0; i < poll.options().size(); i++) {
+            jdbc.update("INSERT INTO foodtime.community_poll_options(id,poll_id,label,sort_order) VALUES(?,?,?,?)",
+                    UUID.randomUUID(), pollId, poll.options().get(i), i);
+        }
+    }
+
+    public static Map<String, Object> pollPayload(CreatePostRequest.PollRequest poll) {
+        var data = new LinkedHashMap<String, Object>();
+        data.put("question", poll.question());
+        data.put("options", poll.options());
+        return data;
+    }
+
+    private String creationPayload(CreatePostRequest body) {
+        var values=new java.util.LinkedHashMap<String,Object>();
+        values.put("title",body.title());values.put("content",body.content());
+        values.put("repostOfId",body.repostOfId());values.put("dishId",body.dishId());values.put("imageUrls",body.imageUrls());
+        if (body.poll() != null) values.put("poll", pollPayload(body.poll()));
         return JSON.writeValueAsString(values);
     }
 
@@ -130,15 +169,21 @@ public class CommunityStore {
                 + ",EXISTS(SELECT 1 FROM foodtime.community_favorites WHERE user_id=:viewer AND post_id=p.id) favorited "
                 + POST_JOINS + where + " ORDER BY " + order + " LIMIT :limit OFFSET :offset", params,
                 (r,n) -> new com.FoodtimeNeo.search.NoteSearchService.Note(row(r,viewer),r.getObject("search_distance",Double.class),r.getString("search_hall_name")));
-        return com.FoodtimeNeo.common.api.PageResponse.of(items,total,page);
+        var hydrated = hydratePolls(viewer, items.stream().map(com.FoodtimeNeo.search.NoteSearchService.Note::post).toList());
+        List<com.FoodtimeNeo.search.NoteSearchService.Note> result = new ArrayList<>(items.size());
+        for (int idx = 0; idx < items.size(); idx++) {
+            var note = items.get(idx);
+            result.add(new com.FoodtimeNeo.search.NoteSearchService.Note(hydrated.get(idx), note.distanceMeters(), note.diningHallName()));
+        }
+        return com.FoodtimeNeo.common.api.PageResponse.of(result,total,page);
     }
 
     public List<CommunityPostResponse> feed(UUID viewerId, int size, long offset) {
-        return jdbc.query("SELECT " + POST_COLUMNS
+        return hydratePolls(viewerId, jdbc.query("SELECT " + POST_COLUMNS
                 + ", EXISTS(SELECT 1 FROM foodtime.community_post_likes WHERE user_id = ? AND post_id = p.id) AS liked"
                 + ", EXISTS(SELECT 1 FROM foodtime.community_favorites WHERE user_id = ? AND post_id = p.id) AS favorited "
                 + POST_JOINS + " WHERE p.status = 'approved' AND p.deleted_at IS NULL ORDER BY p.created_at DESC, p.id DESC LIMIT ? OFFSET ?",
-                (r, n) -> row(r, viewerId), viewerId, viewerId, size, offset);
+                (r, n) -> row(r, viewerId), viewerId, viewerId, size, offset));
     }
 
     public long feedCount() {
@@ -146,10 +191,30 @@ public class CommunityStore {
     }
 
     public CommunityAuthorResponse author(UUID id) {
+        return author(id, null);
+    }
+
+    public CommunityAuthorResponse author(UUID id, UUID viewerId) {
+        if (viewerId == null) {
+            return jdbc.query("""
+                    SELECT u.id, u.display_name, u.avatar_url,
+                           (SELECT count(*) FROM foodtime.user_follows f JOIN foodtime.users fu ON fu.id=f.follower_id
+                            WHERE f.following_id=u.id AND fu.status='active') AS follower_count
+                    FROM foodtime.users u WHERE u.id=? AND u.status='active'
+                    """, (row, index) -> new CommunityAuthorResponse(row.getObject("id", UUID.class),
+                    row.getString("display_name"), row.getString("avatar_url"),
+                    row.getLong("follower_count"), false), id).stream().findFirst().orElse(null);
+        }
         return jdbc.query("""
-                SELECT id, display_name, avatar_url FROM foodtime.users WHERE id=? AND status='active'
+                SELECT u.id, u.display_name, u.avatar_url,
+                       (SELECT count(*) FROM foodtime.user_follows f JOIN foodtime.users fu ON fu.id=f.follower_id
+                        WHERE f.following_id=u.id AND fu.status='active') AS follower_count,
+                       EXISTS(SELECT 1 FROM foodtime.user_blocks b WHERE b.blocker_id=? AND b.blocked_id=u.id) AS blocked_by_me
+                FROM foodtime.users u WHERE u.id=? AND u.status='active'
                 """, (row, index) -> new CommunityAuthorResponse(row.getObject("id", UUID.class),
-                row.getString("display_name"), row.getString("avatar_url")), id).stream().findFirst().orElse(null);
+                row.getString("display_name"), row.getString("avatar_url"),
+                row.getLong("follower_count"), row.getBoolean("blocked_by_me")), viewerId, id)
+                .stream().findFirst().orElse(null);
     }
 
     public CommunityPostResponse find(UUID id, UUID viewerId) {
@@ -158,15 +223,15 @@ public class CommunityStore {
                 + ", EXISTS(SELECT 1 FROM foodtime.community_favorites WHERE user_id = ? AND post_id = p.id) AS favorited "
                 + POST_JOINS + " WHERE p.id = ? AND p.deleted_at IS NULL",
                 (r, n) -> row(r, viewerId, true), viewerId, viewerId, id);
-        return rows.isEmpty() ? null : rows.get(0);
+        return rows.isEmpty() ? null : hydratePolls(viewerId, rows).get(0);
     }
 
     public List<CommunityPostResponse> mine(UUID userId, int size, long offset) {
-        return jdbc.query("SELECT " + POST_COLUMNS
+        return hydratePolls(userId, jdbc.query("SELECT " + POST_COLUMNS
                 + ", EXISTS(SELECT 1 FROM foodtime.community_post_likes WHERE user_id = p.user_id AND post_id = p.id) AS liked"
                 + ", EXISTS(SELECT 1 FROM foodtime.community_favorites WHERE user_id = p.user_id AND post_id = p.id) AS favorited "
                 + POST_JOINS + " WHERE p.user_id = ? AND p.deleted_at IS NULL ORDER BY p.created_at DESC, p.id DESC LIMIT ? OFFSET ?",
-                (r, n) -> row(r, userId, true), userId, size, offset);
+                (r, n) -> row(r, userId, true), userId, size, offset));
     }
 
     public long mineCount(UUID userId) {
@@ -316,7 +381,7 @@ public class CommunityStore {
         args.add(userId);
         args.add(size);
         args.add(offset);
-        return jdbc.query("SELECT " + POST_COLUMNS
+        return hydratePolls(userId, jdbc.query("SELECT " + POST_COLUMNS
                 + ", EXISTS(SELECT 1 FROM foodtime.community_post_likes WHERE user_id = ? AND post_id = p.id) AS liked"
                 + ", TRUE AS favorited "
                 + POST_JOINS
@@ -324,7 +389,7 @@ public class CommunityStore {
                 + " WHERE EXISTS(SELECT 1 FROM foodtime.community_favorites f WHERE f.user_id = ? AND f.post_id = p.id"
                 + " " + filter + ")"
                 + " AND p.deleted_at IS NULL AND p.status = 'approved' ORDER BY (SELECT created_at FROM foodtime.community_favorites WHERE user_id=? AND post_id=p.id) DESC,p.id DESC LIMIT ? OFFSET ?",
-                (r, n) -> row(r, userId), args.toArray());
+                (r, n) -> row(r, userId), args.toArray()));
     }
 
     public long favoriteCount(UUID userId, UUID groupId, boolean unfiled) {
@@ -388,7 +453,101 @@ public class CommunityStore {
                 r.getLong("favorite_count"),
                 exposeAuthorMeta ? r.getString("review_stage") : null,
                 exposeAuthorMeta ? r.getString("manual_review_reason") : null,
-                linkedDish,r.getLong("view_count"),r.getLong("content_revision"),instant(r,"edited_at"));
+                linkedDish,r.getLong("view_count"),r.getLong("content_revision"),instant(r,"edited_at"),
+                readPoll(r.getString("poll_detail")),r.getBoolean("poll_locked"));
+    }
+
+    private CommunityPostResponse.Poll readPoll(String value) {
+        if (value == null || value.isBlank()) return null;
+        return JSON.readValue(value, CommunityPostResponse.Poll.class);
+    }
+
+    private List<CommunityPostResponse> hydratePolls(UUID viewerId, List<CommunityPostResponse> posts) {
+        if (posts.isEmpty() || viewerId == null) return posts;
+        List<UUID> pollIds = posts.stream()
+                .map(CommunityPostResponse::poll)
+                .filter(Objects::nonNull)
+                .map(CommunityPostResponse.Poll::id)
+                .distinct()
+                .toList();
+        if (pollIds.isEmpty()) return posts;
+        var named = new org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate(jdbc);
+        var params = new org.springframework.jdbc.core.namedparam.MapSqlParameterSource()
+                .addValue("viewer", viewerId)
+                .addValue("pollIds", pollIds);
+        Map<UUID, UUID> myVotes = new HashMap<>();
+        named.query("SELECT poll_id, option_id FROM foodtime.community_poll_votes WHERE user_id = :viewer AND poll_id IN (:pollIds)",
+                params, r -> {
+                    myVotes.put(r.getObject("poll_id", UUID.class), r.getObject("option_id", UUID.class));
+                });
+        if (myVotes.isEmpty()) return posts;
+        Map<UUID, CommunityPostResponse.Poll> hydrated = new HashMap<>();
+        for (var entry : myVotes.entrySet()) {
+            hydrated.put(entry.getKey(), pollWithResults(entry.getKey(), entry.getValue()));
+        }
+        List<CommunityPostResponse> updated = new ArrayList<>(posts.size());
+        for (CommunityPostResponse post : posts) {
+            if (post.poll() != null && hydrated.containsKey(post.poll().id())) {
+                updated.add(new CommunityPostResponse(
+                        post.id(), post.userId(), post.userDisplayName(), post.content(), post.imageUrls(),
+                        post.likeCount(), post.commentCount(), post.repostCount(), post.repostOfId(), post.repost(),
+                        post.likedByMe(), post.favoritedByMe(), post.status(), post.reviewReason(),
+                        post.aiRiskLevel(), post.aiConfidence(), post.aiLabels(), post.aiReason(), post.aiCheckedAt(),
+                        post.createdAt(), post.title(), post.userAvatarUrl(), post.images(), post.favoriteCount(),
+                        post.reviewStage(), post.manualReviewReason(), post.linkedDish(), post.viewCount(),
+                        post.contentRevision(), post.editedAt(), hydrated.get(post.poll().id()), post.pollLocked()));
+            } else {
+                updated.add(post);
+            }
+        }
+        return updated;
+    }
+
+    public UUID lockPollForPost(UUID postId) {
+        return jdbc.query("SELECT id FROM foodtime.community_post_polls WHERE post_id = ? FOR UPDATE",
+                (r, n) -> r.getObject(1, UUID.class), postId).stream().findFirst().orElse(null);
+    }
+
+    public boolean pollOptionExists(UUID pollId, UUID optionId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS(SELECT 1 FROM foodtime.community_poll_options WHERE poll_id = ? AND id = ?)",
+                Boolean.class, pollId, optionId));
+    }
+
+    public UUID votedOption(UUID pollId, UUID userId) {
+        return jdbc.query("SELECT option_id FROM foodtime.community_poll_votes WHERE poll_id = ? AND user_id = ?",
+                (r, n) -> r.getObject(1, UUID.class), pollId, userId).stream().findFirst().orElse(null);
+    }
+
+    public void recordVote(UUID pollId, UUID optionId, UUID userId) {
+        jdbc.update("INSERT INTO foodtime.community_poll_votes(poll_id, option_id, user_id) VALUES(?,?,?)",
+                pollId, optionId, userId);
+        jdbc.update("UPDATE foodtime.community_poll_options SET vote_count = vote_count + 1 WHERE poll_id = ? AND id = ?",
+                pollId, optionId);
+        jdbc.update("UPDATE foodtime.community_post_polls SET total_votes = total_votes + 1 WHERE id = ?",
+                pollId);
+    }
+
+    public CommunityPostResponse.Poll pollWithResults(UUID pollId, UUID myOptionId) {
+        var rows = jdbc.query("SELECT id, question, total_votes FROM foodtime.community_post_polls WHERE id = ?",
+                (r, n) -> new Object[] { r.getObject("id", UUID.class), r.getString("question"), r.getLong("total_votes") },
+                pollId);
+        if (rows.isEmpty()) return null;
+        Object[] header = rows.get(0);
+        long totalVotes = (Long) header[2];
+        List<CommunityPostResponse.PollOption> options = jdbc.query("""
+                SELECT id, label, sort_order, vote_count
+                FROM foodtime.community_poll_options
+                WHERE poll_id = ?
+                ORDER BY sort_order, id
+                """, (r, n) -> {
+            long count = r.getLong("vote_count");
+            double pct = totalVotes > 0 ? Math.round(count * 1000.0 / totalVotes) / 10.0 : 0.0;
+            return new CommunityPostResponse.PollOption(
+                    r.getObject("id", UUID.class), r.getString("label"), r.getInt("sort_order"), count, pct);
+        }, pollId);
+        return new CommunityPostResponse.Poll(
+                (UUID) header[0], (String) header[1], totalVotes, true, myOptionId, options);
     }
 
     private List<CommunityPostResponse.PostImage> readImages(String value) {
@@ -402,11 +561,11 @@ public class CommunityStore {
         String condition = feedConditions(viewerId, authorId, following, keyword, args);
         if(cursor!=null){ condition+=" AND (p.created_at,p.id)<(?,?)";args.add(Timestamp.from(cursor.time()));args.add(cursor.id()); }
         args.add(size);
-        return jdbc.query("SELECT "+POST_COLUMNS
+        return hydratePolls(viewerId, jdbc.query("SELECT "+POST_COLUMNS
                 +",EXISTS(SELECT 1 FROM foodtime.community_post_likes WHERE user_id=? AND post_id=p.id) AS liked"
                 +",EXISTS(SELECT 1 FROM foodtime.community_favorites WHERE user_id=? AND post_id=p.id) AS favorited "
                 +POST_JOINS+" WHERE p.status='approved' AND p.deleted_at IS NULL"+condition+" ORDER BY p.created_at DESC,p.id DESC LIMIT ?",
-                (r,n)->row(r,viewerId),args.toArray());
+                (r,n)->row(r,viewerId),args.toArray()));
     }
 
     public long feedCount(UUID viewerId, UUID authorId, boolean following, String keyword) {
