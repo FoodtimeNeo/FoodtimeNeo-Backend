@@ -15,12 +15,12 @@ public class CommunityPinStore {
     }
     public List<PinDtos.Entry> entries(boolean includeHidden) {
         return jdbc.query("""
-                SELECT p.id,p.title,u.display_name,p.status,pin.position
+                SELECT p.id,p.title,p.user_id,u.display_name,p.status,pin.position
                 FROM foodtime.community_post_pins pin JOIN foodtime.community_posts p ON p.id=pin.post_id
                 JOIN foodtime.users u ON u.id=p.user_id
                 WHERE p.deleted_at IS NULL
                 """+(includeHidden?"":" AND p.status='approved'")+" ORDER BY pin.position",
-                (row,index)->new PinDtos.Entry(row.getObject(1,UUID.class),row.getString(2),row.getString(3),row.getString(4),row.getInt(5)));
+                (row,index)->new PinDtos.Entry(row.getObject(1,UUID.class),row.getString(2),row.getObject(3,UUID.class),row.getString(4),row.getString(5),row.getInt(6)));
     }
     public boolean lockPublished(UUID id) {
         return !jdbc.query("SELECT id FROM foodtime.community_posts WHERE id=? AND status='approved' AND deleted_at IS NULL FOR UPDATE",

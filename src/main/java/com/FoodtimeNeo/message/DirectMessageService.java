@@ -3,15 +3,20 @@ package com.FoodtimeNeo.message;
 import com.FoodtimeNeo.common.api.PageRequest;
 import com.FoodtimeNeo.common.api.PageResponse;
 import com.FoodtimeNeo.common.exception.BusinessException;
+import com.FoodtimeNeo.message.ws.DirectMessageRealtimeHub;
 import com.FoodtimeNeo.notification.NotificationCategory;
 import com.FoodtimeNeo.notification.NotificationPublisher;
 import com.FoodtimeNeo.safety.SafetyStore;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.validation.annotation.Validated;
 import jakarta.validation.Valid;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,13 +32,23 @@ public class DirectMessageService {
     private final DirectMessageRateLimiter limiter;
     private final SafetyStore safety;
     private final NotificationPublisher notifications;
+    private final DirectMessageRealtimeHub realtime;
+    private final Clock clock;
 
     public DirectMessageService(DirectMessageStore store, DirectMessageRateLimiter limiter, SafetyStore safety,
             NotificationPublisher notifications) {
+        this(store, limiter, safety, notifications, DirectMessageRealtimeHub.noop(), Clock.systemUTC());
+    }
+
+    @Autowired
+    public DirectMessageService(DirectMessageStore store, DirectMessageRateLimiter limiter, SafetyStore safety,
+            NotificationPublisher notifications, DirectMessageRealtimeHub realtime, Clock clock) {
         this.store = store;
         this.limiter = limiter;
         this.safety = safety;
         this.notifications = notifications;
+        this.realtime = realtime;
+        this.clock = clock;
     }
 
     @Transactional
@@ -48,7 +63,10 @@ public class DirectMessageService {
             conversation = store.findPair(low, high).orElseThrow(DirectMessageService::notFound);
         }
         store.markRead(conversation.id(), me);
-        return store.summary(conversation.id(), me).orElseThrow(DirectMessageService::notFound);
+        UUID convId = conversation.id();
+        long unread = store.unreadTotal(me);
+        afterCommit(() -> realtime.publishRead(me, other, convId, clock.instant(), unread));
+        return store.summary(convId, me).orElseThrow(DirectMessageService::notFound);
     }
 
     @Transactional(readOnly = true)
@@ -106,12 +124,33 @@ public class DirectMessageService {
         store.touch(conversation.id());
         notifications.publishEventOnly(NotificationCategory.MESSAGE, other, messageId,
                 "收到一条新私信", "你收到一条新私信，请到信箱查看。", "direct-message", messageId, null, null);
-        return store.findByClientRequest(me, request.clientRequestId()).orElseThrow(DirectMessageService::notFound);
+        DirectMessageDtos.MessageResponse created = store.findByClientRequest(me, request.clientRequestId())
+                .orElseThrow(DirectMessageService::notFound);
+        long otherUnread = store.unreadTotal(other);
+        long myUnread = store.unreadTotal(me);
+        afterCommit(() -> realtime.publishMessage(me, other, created, otherUnread, myUnread));
+        return created;
     }
 
     @Transactional
     public void markRead(UUID me, UUID conversationId) {
-        store.markRead(requireMember(conversationId, me).id(), me);
+        DirectMessageStore.ConversationRow row = requireMember(conversationId, me);
+        store.markRead(row.id(), me);
+        UUID peer = me.equals(row.userLow()) ? row.userHigh() : row.userLow();
+        long unread = store.unreadTotal(me);
+        afterCommit(() -> realtime.publishRead(me, peer, row.id(), clock.instant(), unread));
+    }
+
+    private static void afterCommit(Runnable task) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() {
+                    task.run();
+                }
+            });
+        } else {
+            task.run();
+        }
     }
 
     @Transactional

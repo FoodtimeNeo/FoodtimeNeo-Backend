@@ -6,6 +6,7 @@ import com.FoodtimeNeo.common.api.PageRequest;
 import com.FoodtimeNeo.common.api.PageResponse;
 import com.FoodtimeNeo.notice.NoticeDtos;
 import com.FoodtimeNeo.notice.NoticeService;
+import com.FoodtimeNeo.notice.ServerPerformanceSampler;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -52,6 +53,18 @@ public class AdminNoticeController {
     @PutMapping("/{id}/schedule")
     public ApiResponse<NoticeDtos.NoticeResponse> schedule(@PathVariable UUID id,@Valid @RequestBody NoticeDtos.Schedule body,HttpServletRequest request) {
         return ApiResponse.success(notices.schedule(current(request),id,body));
+    }
+
+    @PostMapping("/{id}/recall")
+    @Operation(summary = "撤回公告", description = "立即对所有用户隐藏该公告并通过 SSE 通知客户端移除")
+    public ApiResponse<NoticeDtos.NoticeResponse> recall(@PathVariable UUID id, HttpServletRequest request) {
+        return ApiResponse.success(notices.recall(current(request), id));
+    }
+
+    @GetMapping("/rollout-health")
+    @Operation(summary = "公告分批推送性能指标", description = "返回当前服务器 CPU、内存、在线 SSE 连接与负载分级")
+    public ApiResponse<ServerPerformanceSampler.Metrics> rolloutHealth(HttpServletRequest request) {
+        return ApiResponse.success(notices.serverMetrics(current(request)));
     }
     @GetMapping("/{id}")
     @Operation(summary = "公告详情", description = "管理端查看单条公告")

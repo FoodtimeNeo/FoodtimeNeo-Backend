@@ -42,7 +42,7 @@ public class ImageStorageController {
         return ApiResponse.success(images.uploadAvatar(file,user));
     }
     @GetMapping("/media/{imageId}")
-    @Operation(summary = "读取授权图片", description = "size=thumb返回480px预览；目录图片长期缓存，已公开社区图片允许同一会话缓存5分钟，过期重新校验权限；头像每次校验，暂存及待审预览no-store")
+    @Operation(summary = "读取授权图片", description = "size=thumb返回480px预览；目录图片长期缓存，已公开社区图片允许同一会话缓存60分钟，过期重新校验权限；头像每次校验，暂存及待审预览no-store")
     public ResponseEntity<byte[]> read(@PathVariable UUID imageId,
                                        @RequestParam(defaultValue = "full") String size,
                                        HttpServletRequest request) {
@@ -57,7 +57,7 @@ public class ImageStorageController {
         var image = images.inspect(imageId, viewer);
         CacheControl cache = switch (image.policy()) {
             case PUBLIC_IMMUTABLE -> CacheControl.maxAge(365, java.util.concurrent.TimeUnit.DAYS).cachePublic().immutable();
-            case PRIVATE_COMMUNITY -> CacheControl.maxAge(java.time.Duration.ofMinutes(5)).cachePrivate().mustRevalidate();
+            case PRIVATE_COMMUNITY -> CacheControl.maxAge(java.time.Duration.ofMinutes(60)).cachePrivate().mustRevalidate();
             case PRIVATE_REVALIDATE -> CacheControl.noCache().cachePrivate();
             case NO_STORE -> CacheControl.noStore();
         };

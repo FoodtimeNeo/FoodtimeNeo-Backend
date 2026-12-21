@@ -47,6 +47,7 @@ class CommunityPinIT extends IntegrationApiSupport {
         var page=body(viewer.call("GET",FEED,null)).path("data");
         assertThat(ids(page.path("items"))).contains(regular.toString()).doesNotContain(id.toString());
         assertThat(ids(page.path("pins").path("items"))).containsExactly(id.toString());assertThat(page.path("total").asLong()).isEqualTo(1);
+        assertThat(page.path("pins").path("items").get(0).path("userId").asString()).isEqualTo(owner.id().toString());
         assertThat(ids(body(viewer.call("GET",FEED+"?q="+java.net.URLEncoder.encode("检索置顶",java.nio.charset.StandardCharsets.UTF_8),null)).path("data").path("items"))).containsExactly(id.toString());
         assertThat(viewer.call("PUT","/api/v1/users/"+owner.id()+"/follow",null).statusCode()).isEqualTo(200);
         assertThat(ids(body(viewer.call("GET",FEED+"?following=true",null)).path("data").path("items"))).contains(id.toString());

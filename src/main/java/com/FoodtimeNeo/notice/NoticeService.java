@@ -5,12 +5,14 @@ import com.FoodtimeNeo.common.api.PageResponse;
 import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.user.entity.UserProfile;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import java.util.UUID;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -21,7 +23,18 @@ import java.util.List;
 public class NoticeService {
     private final NoticeStore store;
     private final Clock clock;
-    public NoticeService(NoticeStore store,Clock clock) { this.store = store;this.clock=clock; }
+    private final NoticeRolloutService rollout;
+
+    public NoticeService(NoticeStore store, Clock clock) {
+        this(store, clock, NoticeRolloutService.noop(store, clock));
+    }
+
+    @Autowired
+    public NoticeService(NoticeStore store, Clock clock, NoticeRolloutService rollout) {
+        this.store = store;
+        this.clock = clock;
+        this.rollout = rollout == null ? NoticeRolloutService.noop(store, clock) : rollout;
+    }
 
     @Transactional
     public NoticeDtos.UnreadCountResponse unreadCount(UUID userId) {
@@ -85,7 +98,9 @@ public class NoticeService {
         guard(actor);
         UUID id = store.create(actor.id(), body.title(), body.body());
         store.announceDue(clock.instant());
-        return store.find(id);
+        NoticeDtos.NoticeResponse created = store.find(id);
+        rollout.dispatchDueBatches();
+        return created;
     }
 
     @Transactional
@@ -100,6 +115,24 @@ public class NoticeService {
     public void delete(UserProfile actor, UUID id) {
         guard(actor);
         if (store.delete(id) == 0) throw new BusinessException("NOTICE_NOT_FOUND", "公告不存在", HttpStatus.NOT_FOUND);
+        rollout.notifyRecall(id, clock.instant());
+    }
+
+    @Transactional
+    public NoticeDtos.NoticeResponse recall(UserProfile actor, UUID id) {
+        guard(actor);
+        store.lockPublications();
+        Instant now = clock.instant();
+        if (store.recall(id, now) == 0) {
+            throw new BusinessException("NOTICE_NOT_FOUND", "公告不存在", HttpStatus.NOT_FOUND);
+        }
+        rollout.notifyRecall(id, now);
+        return store.find(id);
+    }
+
+    public ServerPerformanceSampler.Metrics serverMetrics(UserProfile actor) {
+        guard(actor);
+        return rollout.serverMetrics();
     }
 
     @Transactional(readOnly=true)
@@ -108,7 +141,12 @@ public class NoticeService {
     public NoticeDtos.SettingsResponse settings(UserProfile actor,NoticeDtos.SettingsRequest body) {
         guard(actor);
         if(body.noticeId()!=null&&!store.exists(body.noticeId())) throw new BusinessException("NOTICE_NOT_FOUND","公告不存在",HttpStatus.NOT_FOUND);
-        store.configure(body.noticeId());return new NoticeDtos.SettingsResponse(body.noticeId());
+        store.configure(body.noticeId());
+        if (body.noticeId() != null) {
+            store.resetRolloutForPublish(body.noticeId(), clock.instant());
+            rollout.dispatchDueBatches();
+        }
+        return new NoticeDtos.SettingsResponse(body.noticeId());
     }
     @Transactional(readOnly=true)
     public PageResponse<NoticeDtos.NoticeResponse> search(UserProfile actor,PageRequest page,String query) {
@@ -125,13 +163,16 @@ public class NoticeService {
         else if(store.updateContent(id,body.content())==0) throw new BusinessException("NOTICE_NOT_FOUND","公告不存在",HttpStatus.NOT_FOUND);
         if(body.schedule()!=null||creating)store.schedule(id,NoticeSchedule.resolve(body.schedule(),clock.instant()));
         store.announceDue(clock.instant());
+        rollout.dispatchDueBatches();
         return store.find(id);
     }
     @Transactional
     public NoticeDtos.NoticeResponse schedule(UserProfile actor,UUID id,NoticeDtos.Schedule input) {
         guard(actor);if(!store.exists(id))throw new BusinessException("NOTICE_NOT_FOUND","公告不存在",HttpStatus.NOT_FOUND);
         store.lockPublications();
-        store.schedule(id,NoticeSchedule.resolve(input,clock.instant()));store.announceDue(clock.instant());return store.find(id);
+        store.schedule(id,NoticeSchedule.resolve(input,clock.instant()));store.announceDue(clock.instant());
+        rollout.dispatchDueBatches();
+        return store.find(id);
     }
     private void guard(UserProfile actor) { if (!actor.status().equals("active") || !actor.role().equals("superadmin")) throw new BusinessException("ACCESS_DENIED","需要平台管理员权限",HttpStatus.FORBIDDEN); }
 }

@@ -100,6 +100,11 @@ public class SafetyStore {
                     FROM foodtime.direct_messages m JOIN foodtime.conversations c ON c.id=m.conversation_id
                     WHERE m.id=? AND m.sender_id<>? AND (c.user_low=? OR c.user_high=?)
                     """;
+            case "user" -> """
+                    SELECT id, NULL::uuid, display_name
+                    FROM foodtime.users
+                    WHERE id=? AND id<>? AND status='active'
+                    """;
             default -> throw new IllegalArgumentException("Unknown report target");
         };
         String insert = """

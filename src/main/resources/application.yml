@@ -349,6 +349,23 @@ app:
   dashboard:
     presence-namespace: ${DASHBOARD_PRESENCE_NAMESPACE:foodtime:presence}
     presence-ttl: ${DASHBOARD_PRESENCE_TTL:PT5M}
+  notice:
+    sse:
+      timeout-ms: ${NOTICE_SSE_TIMEOUT_MS:1800000}
+      heartbeat-ms: ${NOTICE_SSE_HEARTBEAT_MS:25000}
+      max-connections-per-user: ${NOTICE_SSE_MAX_PER_USER:10}
+    rollout:
+      scheduling-enabled: ${NOTICE_ROLLOUT_SCHEDULING_ENABLED:true}
+      min-batch-size: ${NOTICE_ROLLOUT_MIN_BATCH_SIZE:5}
+      default-batch-size: ${NOTICE_ROLLOUT_DEFAULT_BATCH_SIZE:30}
+      max-batch-size: ${NOTICE_ROLLOUT_MAX_BATCH_SIZE:100}
+      min-interval-ms: ${NOTICE_ROLLOUT_MIN_INTERVAL_MS:200}
+      default-interval-ms: ${NOTICE_ROLLOUT_DEFAULT_INTERVAL_MS:1000}
+      max-interval-ms: ${NOTICE_ROLLOUT_MAX_INTERVAL_MS:5000}
+      medium-cpu-threshold: ${NOTICE_ROLLOUT_MEDIUM_CPU:0.45}
+      high-cpu-threshold: ${NOTICE_ROLLOUT_HIGH_CPU:0.75}
+      medium-memory-threshold: ${NOTICE_ROLLOUT_MEDIUM_MEM:0.60}
+      high-memory-threshold: ${NOTICE_ROLLOUT_HIGH_MEM:0.80}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
     allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS

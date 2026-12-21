@@ -9,9 +9,11 @@ import com.FoodtimeNeo.community.dto.CommunityAuthorResponse;
 import com.FoodtimeNeo.community.dto.CreatePostRequest;
 import com.FoodtimeNeo.community.mapper.CommunityStore;
 import com.FoodtimeNeo.media.service.ImageStorageService;
+import com.FoodtimeNeo.safety.SafetyStore;
 import com.FoodtimeNeo.submission.service.SubmissionRateLimiter;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -35,19 +37,33 @@ public class CommunityPostService {
     private final ApplicationEventPublisher events;
     private final boolean aiEnabled;
     private final CommunityNotificationService notifications;
+    private final SafetyStore safety;
+
     public CommunityPostService(CommunityStore posts, ImageStorageService images,
                                 SubmissionRateLimiter limiter, ApplicationEventPublisher events,
                                 CommunityNotificationService notifications,
                                 @org.springframework.beans.factory.annotation.Value("${app.ai.triage.enabled:false}") boolean aiEnabled) {
+        this(posts, images, limiter, events, notifications, null, aiEnabled);
+    }
+
+    @Autowired
+    public CommunityPostService(CommunityStore posts, ImageStorageService images,
+                                SubmissionRateLimiter limiter, ApplicationEventPublisher events,
+                                CommunityNotificationService notifications,
+                                SafetyStore safety,
+                                @org.springframework.beans.factory.annotation.Value("${app.ai.triage.enabled:false}") boolean aiEnabled) {
         this.posts = posts; this.images = images; this.limiter = limiter; this.events = events;
-        this.notifications = notifications; this.aiEnabled=aiEnabled;
+        this.notifications = notifications; this.safety = safety; this.aiEnabled=aiEnabled;
     }
 
     @Transactional
     public Map<String, UUID> submit(@NotNull UUID userId, @Valid CreatePostRequest body, String remoteAddress) {
         UUID previous=posts.request(userId,body.clientRequestId());
         if(previous!=null) return retry(previous,body);
-        if(body.repostOfId()==null && body.imageUrls().isEmpty())
+        if(body.repostOfId()!=null && body.poll()!=null)
+            throw new BusinessException("VALIDATION_ERROR","转发动态不支持添加投票",HttpStatus.BAD_REQUEST);
+        CommunityPollService.validatePoll(body.poll());
+        if(body.repostOfId()==null && body.poll()==null && body.imageUrls().isEmpty())
             throw new BusinessException("POST_IMAGES_REQUIRED","请添加1到9张图片",HttpStatus.BAD_REQUEST);
         if(new java.util.HashSet<>(body.imageUrls()).size()!=body.imageUrls().size())
             throw new BusinessException("IMAGE_DUPLICATED","请勿重复添加同一张图片",HttpStatus.BAD_REQUEST);
@@ -80,7 +96,7 @@ public class CommunityPostService {
         if (keyword.length() > 50) {
             throw new BusinessException("VALIDATION_ERROR", "食记关键词最多50个字符", HttpStatus.BAD_REQUEST);
         }
-        if (authorId != null) author(authorId);
+        if (authorId != null) author(authorId, viewerId);
         String scope = authorId != null ? "author:" + authorId : following ? "following:" + viewerId : "feed";
         if (!keyword.isEmpty()) scope += ":" + UUID.nameUUIDFromBytes(keyword.getBytes(StandardCharsets.UTF_8));
         var rows = new java.util.ArrayList<>(posts.feedAfter(viewerId, size + 1,
@@ -92,8 +108,16 @@ public class CommunityPostService {
     }
 
     public CommunityAuthorResponse author(UUID id) {
-        var author = posts.author(id);
+        return author(id, null);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public CommunityAuthorResponse author(UUID id, UUID viewerId) {
+        var author = posts.author(id, viewerId);
         if (author == null) throw new BusinessException("AUTHOR_NOT_FOUND", "该作者不存在或暂不可见", HttpStatus.NOT_FOUND);
+        if (viewerId != null && !viewerId.equals(id) && safety != null && safety.blockedBy(id, viewerId)) {
+            throw new BusinessException("AUTHOR_BLOCKED", "该用户拒绝了你的访问", HttpStatus.FORBIDDEN);
+        }
         return author;
     }
 

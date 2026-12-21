@@ -6,7 +6,9 @@ import com.FoodtimeNeo.common.exception.BusinessException;
 import com.FoodtimeNeo.follow.FollowDtos.FollowStateResponse;
 import com.FoodtimeNeo.follow.FollowDtos.FollowUserResponse;
 import com.FoodtimeNeo.follow.mapper.FollowStore;
+import com.FoodtimeNeo.safety.SafetyStore;
 import com.FoodtimeNeo.user.entity.UserProfile;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -19,15 +21,23 @@ import java.util.UUID;
 public class FollowService {
     private final FollowStore store;
     private final FollowRateLimiter limiter;
+    private final SafetyStore safety;
 
     public FollowService(FollowStore store, FollowRateLimiter limiter) {
+        this(store, limiter, null);
+    }
+
+    @Autowired
+    public FollowService(FollowStore store, FollowRateLimiter limiter, SafetyStore safety) {
         this.store = store;
         this.limiter = limiter;
+        this.safety = safety;
     }
 
     @Transactional
     public FollowStateResponse follow(UserProfile actor, UUID target, String remoteAddress) {
         requireTarget(actor, target);
+        requireNotBlocked(actor.id(), target, true);
         limiter.check(actor.id(), remoteAddress);
         store.follow(actor.id(), target);
         return new FollowStateResponse(true, store.followerCountVisible(target));
@@ -44,6 +54,7 @@ public class FollowService {
     @Transactional(isolation = Isolation.REPEATABLE_READ, readOnly = true)
     public FollowStateResponse status(UserProfile actor, UUID target) {
         requireTarget(actor, target);
+        requireNotBlocked(actor.id(), target, false);
         return new FollowStateResponse(store.follows(actor.id(), target), store.followerCountVisible(target));
     }
 
@@ -73,6 +84,16 @@ public class FollowService {
     private void requireVisible(UUID userId) {
         if (!store.targetActive(userId)) {
             throw new BusinessException("USER_NOT_FOUND", "用户不存在或已停用", HttpStatus.NOT_FOUND);
+        }
+    }
+
+    private void requireNotBlocked(UUID actor, UUID target, boolean checkActorBlockedTarget) {
+        if (safety == null) return;
+        if (safety.blockedBy(target, actor)) {
+            throw new BusinessException("AUTHOR_BLOCKED", "该用户拒绝了你的访问", HttpStatus.FORBIDDEN);
+        }
+        if (checkActorBlockedTarget && safety.blockedBy(actor, target)) {
+            throw new BusinessException("VALIDATION_ERROR", "你已拉黑该用户，请先解除拉黑后再关注", HttpStatus.BAD_REQUEST);
         }
     }
 }
