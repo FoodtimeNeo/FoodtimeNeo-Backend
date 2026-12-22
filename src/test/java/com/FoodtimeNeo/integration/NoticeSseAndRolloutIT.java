@@ -85,6 +85,48 @@ class NoticeSseAndRolloutIT extends IntegrationApiSupport {
             assertThat(s2.next("notice").data().path("notice").path("id").asString()).isEqualTo(noticeId);
             assertThat(s3.next("notice").data().path("notice").path("id").asString()).isEqualTo(noticeId);
 
+            // User1 dismisses with dontShowAgain=true; editing without refreshPopup preserves opt-out,
+            // while editing with refreshPopup=true clears opt-out and pushes popupRevision=2.
+            assertThat(s1.browser.call("POST", "/api/v1/users/me/notices/" + noticeId + "/confirm",
+                    Map.of("dontShowAgain", true)).statusCode()).isEqualTo(200);
+            assertThat(body(s1.browser.call("GET", "/api/v1/users/me/notices/current-set", null))
+                    .path("data").toString()).doesNotContain(noticeId);
+
+            Map<String, Object> keepOptOut = new HashMap<>(schedule);
+            keepOptOut.put("refreshPopup", false);
+            var keptResp = admin.call("PUT", "/api/v1/admin/notices/" + noticeId + "/markdown",
+                    Map.of("content", "# 不刷新弹窗的修改\n\n仅改文字", "schedule", keepOptOut));
+            assertThat(keptResp.statusCode()).isEqualTo(200);
+            assertThat(body(keptResp).path("data").path("popupRevision").asLong()).isEqualTo(1L);
+            for (int i = 0; i < 6; i++) {
+                var detail = body(admin.call("GET", "/api/v1/admin/notices/" + noticeId, null)).path("data");
+                if ("completed".equals(detail.path("rollout").path("state").asString())) break;
+                Thread.sleep(110L);
+                rolloutService.dispatchDueBatches();
+            }
+            assertThat(body(s1.browser.call("GET", "/api/v1/users/me/notices/current-set", null))
+                    .path("data").toString()).doesNotContain(noticeId);
+            SseFrame pushedRev1 = s1.next("notice");
+            assertThat(pushedRev1.data().path("suppressed").asBoolean()).isTrue();
+
+            Map<String, Object> forceRefresh = new HashMap<>(schedule);
+            forceRefresh.put("refreshPopup", true);
+            var refreshedResp = admin.call("PUT", "/api/v1/admin/notices/" + noticeId + "/markdown",
+                    Map.of("content", "# 确认刷新弹窗\n\n已勾选不再弹出的用户也重新收到", "schedule", forceRefresh));
+            assertThat(refreshedResp.statusCode()).isEqualTo(200);
+            assertThat(body(refreshedResp).path("data").path("popupRevision").asLong()).isEqualTo(2L);
+            for (int i = 0; i < 6; i++) {
+                var detail = body(admin.call("GET", "/api/v1/admin/notices/" + noticeId, null)).path("data");
+                if ("completed".equals(detail.path("rollout").path("state").asString())) break;
+                Thread.sleep(110L);
+                rolloutService.dispatchDueBatches();
+            }
+            SseFrame pushedRev2 = s1.next("notice");
+            assertThat(pushedRev2.data().path("suppressed").asBoolean()).isFalse();
+            assertThat(pushedRev2.data().path("notice").path("popupRevision").asLong()).isEqualTo(2L);
+            assertThat(body(s1.browser.call("GET", "/api/v1/users/me/notices/current-set", null))
+                    .path("data").toString()).contains(noticeId);
+
             // Recall immediately notifies connected clients and hides notice from all user endpoints.
             var recallResp = admin.call("POST", "/api/v1/admin/notices/" + noticeId + "/recall", Map.of());
             assertThat(recallResp.statusCode()).isEqualTo(200);

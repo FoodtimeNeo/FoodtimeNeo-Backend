@@ -115,7 +115,7 @@ public class NoticeRolloutService {
                     payload.put("serverLoadLevel", event.metrics().loadLevel());
                     payload.put("serverTime", event.at());
                     payload.put("serverTimeMs", event.at().toEpochMilli());
-                    String eventId = event.notice().id() + ":" + event.dispatchedCount();
+                    String eventId = event.notice().id() + ":" + event.notice().popupRevision() + ":" + event.dispatchedCount();
                     hub.sendEvent(event.userId(), "notice", eventId, payload);
                 }
             });

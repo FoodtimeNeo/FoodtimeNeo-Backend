@@ -112,4 +112,19 @@ class NoticeServiceTest {
                 });
         verifyNoInteractions(store);
     }
+
+    @Test
+    void saveMarkdownRefreshesPopupConfirmationsOnlyWhenAdminConfirmedAndEnabled() {
+        UUID noticeId = UUID.randomUUID();
+        when(store.updateContent(org.mockito.ArgumentMatchers.eq(noticeId), org.mockito.ArgumentMatchers.anyString())).thenReturn(1);
+        var admin = actor("superadmin", "active");
+
+        service.saveMarkdown(admin, noticeId, new NoticeDtos.MarkdownRequest(
+                "# 更新公告", new NoticeDtos.Schedule(null, null, null, null, false, true, true, null, null, false)));
+        verify(store, never()).refreshPopupConfirmations(noticeId);
+
+        service.saveMarkdown(admin, noticeId, new NoticeDtos.MarkdownRequest(
+                "# 再次更新", new NoticeDtos.Schedule(null, null, null, null, false, true, true, null, null, true)));
+        verify(store).refreshPopupConfirmations(noticeId);
+    }
 }
