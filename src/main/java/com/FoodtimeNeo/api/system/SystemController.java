@@ -28,7 +28,14 @@ public class SystemController {
     @Operation(summary = "Android 更新检查", description = "versionCode 为 0 表示未配置，客户端视为无需更新")
     public ApiResponse<AppReleaseResponse> appRelease() {
         boolean testing=release.testing();
-        String notes=testing&&!release.notes().contains("测试版")?"测试版，可选择稍后更新。\n"+release.notes():release.notes();
+        String rawNotes=release.notes()==null?"":release.notes()
+                .replace("\\r\\n","\n")
+                .replace("\\n","\n")
+                .replace("\r\n","\n")
+                .trim();
+        String notes=testing&&!rawNotes.contains("测试版")
+                ?(rawNotes.isEmpty()?"测试版，可选择稍后更新。":"测试版，可选择稍后更新。\n"+rawNotes)
+                :rawNotes;
         return ApiResponse.success(new AppReleaseResponse(release.versionCode(), release.versionName(),
                 release.apkUrl(), notes, testing?0:release.minVersionCode()));
     }
