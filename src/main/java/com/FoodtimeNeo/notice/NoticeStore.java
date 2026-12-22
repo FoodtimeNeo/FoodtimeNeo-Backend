@@ -80,7 +80,7 @@ public class NoticeStore {
                 startsAt, ends,
                 ends!=null&&r.getBoolean("deadline_date_only")?ends.minusNanos(1).atOffset(NoticeSchedule.ZONE).toLocalDate():null,
                 r.getBoolean("is_update"), published, enabled, r.getLong("seq"), status,
-                recalledAt, rollout);
+                recalledAt, rollout, r.getLong("popup_revision"));
     }
 
     private static Instant instantOrNull(Timestamp ts) {
@@ -92,6 +92,11 @@ public class NoticeStore {
     }
     public int updateContent(UUID id,String content) {
         return jdbc.update("UPDATE foodtime.notices SET content=? WHERE notice_id=?",content,id);
+    }
+    /** Admin-confirmed popup refresh: bumps popup_revision and resets "don't show again" opt-outs. */
+    public void refreshPopupConfirmations(UUID id) {
+        jdbc.update("UPDATE foodtime.notices SET popup_revision = popup_revision + 1 WHERE notice_id = ?", id);
+        jdbc.update("UPDATE foodtime.notice_reads SET dont_show_again = FALSE WHERE notice_id = ? AND dont_show_again", id);
     }
     public UUID configured() { return jdbc.queryForObject("SELECT notice_id FROM foodtime.config WHERE id=1",UUID.class); }
     public void configure(UUID id) {
@@ -326,7 +331,8 @@ public class NoticeStore {
                 r.getString("content"), r.getTimestamp("created_time").toInstant(),
                 r.getBoolean("is_read"), r.getBoolean("dont_show_again"),r.getTimestamp("published_at").toInstant(),
                 r.getTimestamp("display_ends_at")==null?null:r.getTimestamp("display_ends_at").toInstant(),
-                r.getBoolean("is_update"), instantOrNull(r.getTimestamp("recalled_at"))),
+                r.getBoolean("is_update"), instantOrNull(r.getTimestamp("recalled_at")),
+                r.getLong("popup_revision")),
                 at, at, at, at, userId);
         return rows;
     }

@@ -161,7 +161,12 @@ public class NoticeService {
         boolean creating=id==null;
         if(creating) id=store.createContent(actor.id(),body.content());
         else if(store.updateContent(id,body.content())==0) throw new BusinessException("NOTICE_NOT_FOUND","公告不存在",HttpStatus.NOT_FOUND);
-        if(body.schedule()!=null||creating)store.schedule(id,NoticeSchedule.resolve(body.schedule(),clock.instant()));
+        NoticeSchedule.Resolved resolved = (body.schedule()!=null||creating) ? NoticeSchedule.resolve(body.schedule(),clock.instant()) : null;
+        if(!creating && body.schedule()!=null && Boolean.TRUE.equals(body.schedule().refreshPopup())
+                && resolved!=null && resolved.published() && resolved.enabled()) {
+            store.refreshPopupConfirmations(id);
+        }
+        if(resolved!=null) store.schedule(id,resolved);
         store.announceDue(clock.instant());
         rollout.dispatchDueBatches();
         return store.find(id);
@@ -170,7 +175,11 @@ public class NoticeService {
     public NoticeDtos.NoticeResponse schedule(UserProfile actor,UUID id,NoticeDtos.Schedule input) {
         guard(actor);if(!store.exists(id))throw new BusinessException("NOTICE_NOT_FOUND","公告不存在",HttpStatus.NOT_FOUND);
         store.lockPublications();
-        store.schedule(id,NoticeSchedule.resolve(input,clock.instant()));store.announceDue(clock.instant());
+        NoticeSchedule.Resolved resolved = NoticeSchedule.resolve(input,clock.instant());
+        if(input!=null && Boolean.TRUE.equals(input.refreshPopup()) && resolved.published() && resolved.enabled()) {
+            store.refreshPopupConfirmations(id);
+        }
+        store.schedule(id,resolved);store.announceDue(clock.instant());
         rollout.dispatchDueBatches();
         return store.find(id);
     }

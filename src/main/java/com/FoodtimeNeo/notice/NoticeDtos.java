@@ -18,13 +18,19 @@ public final class NoticeDtos {
     public record CurrentNoticeResponse(UUID id, String content, Instant createdTime,
                                         boolean isRead, boolean dontShowAgain, Instant publishedAt,
                                         @Schema(nullable = true) Instant displayEndsAt, boolean isUpdate,
-                                        @Schema(nullable = true) Instant recalledAt) {
+                                        @Schema(nullable = true) Instant recalledAt,
+                                        long popupRevision) {
+        public CurrentNoticeResponse(UUID id, String content, Instant createdTime, boolean isRead,
+                                     boolean dontShowAgain, Instant publishedAt, Instant displayEndsAt,
+                                     boolean isUpdate, Instant recalledAt) {
+            this(id, content, createdTime, isRead, dontShowAgain, publishedAt, displayEndsAt, isUpdate, recalledAt, 1L);
+        }
         public CurrentNoticeResponse(UUID id, String content, Instant createdTime, boolean isRead,
                                      boolean dontShowAgain, Instant publishedAt, Instant displayEndsAt, boolean isUpdate) {
-            this(id, content, createdTime, isRead, dontShowAgain, publishedAt, displayEndsAt, isUpdate, null);
+            this(id, content, createdTime, isRead, dontShowAgain, publishedAt, displayEndsAt, isUpdate, null, 1L);
         }
         public CurrentNoticeResponse(UUID id,String content,Instant createdTime,boolean isRead,boolean dontShowAgain) {
-            this(id,content,createdTime,isRead,dontShowAgain,createdTime,null,false,null);
+            this(id,content,createdTime,isRead,dontShowAgain,createdTime,null,false,null,1L);
         }
     }
 
@@ -33,10 +39,16 @@ public final class NoticeDtos {
     public record ConfirmNoticeResponse(boolean isRead, boolean dontShowAgain) { }
     public record Schedule(Instant publishedAt,Instant displayStartsAt,Instant displayEndsAt,LocalDate expiresOn,
                            boolean isUpdate,boolean published,boolean enabled,
-                           Integer rolloutBatchSize,Integer rolloutIntervalMs) {
+                           Integer rolloutBatchSize,Integer rolloutIntervalMs,
+                           @Schema(nullable = true) Boolean refreshPopup) {
+        public Schedule(Instant publishedAt,Instant displayStartsAt,Instant displayEndsAt,LocalDate expiresOn,
+                        boolean isUpdate,boolean published,boolean enabled,
+                        Integer rolloutBatchSize,Integer rolloutIntervalMs) {
+            this(publishedAt,displayStartsAt,displayEndsAt,expiresOn,isUpdate,published,enabled,rolloutBatchSize,rolloutIntervalMs,null);
+        }
         public Schedule(Instant publishedAt,Instant displayStartsAt,Instant displayEndsAt,LocalDate expiresOn,
                         boolean isUpdate,boolean published,boolean enabled) {
-            this(publishedAt,displayStartsAt,displayEndsAt,expiresOn,isUpdate,published,enabled,null,null);
+            this(publishedAt,displayStartsAt,displayEndsAt,expiresOn,isUpdate,published,enabled,null,null,null);
         }
     }
     public record MarkdownRequest(@NotBlank @Size(max=20000) String content,@Valid Schedule schedule) {
@@ -68,12 +80,20 @@ public final class NoticeDtos {
             String content,Instant createdTime,Instant displayStartsAt,Instant displayEndsAt,
             LocalDate expiresOn,boolean isUpdate,boolean published,boolean enabled,long seq,String status,
             @Schema(nullable = true) Instant recalledAt,
-            @Schema(nullable = true) RolloutStatus rollout) {
+            @Schema(nullable = true) RolloutStatus rollout,
+            long popupRevision) {
+        public NoticeResponse(UUID id,String title,String body,Instant publishedAt,
+                              String content,Instant createdTime,Instant displayStartsAt,Instant displayEndsAt,
+                              LocalDate expiresOn,boolean isUpdate,boolean published,boolean enabled,long seq,String status,
+                              Instant recalledAt,RolloutStatus rollout) {
+            this(id,title,body,publishedAt,content,createdTime,displayStartsAt,displayEndsAt,
+                    expiresOn,isUpdate,published,enabled,seq,status,recalledAt,rollout,1L);
+        }
         public NoticeResponse(UUID id,String title,String body,Instant publishedAt,
                               String content,Instant createdTime,Instant displayStartsAt,Instant displayEndsAt,
                               LocalDate expiresOn,boolean isUpdate,boolean published,boolean enabled,long seq,String status) {
             this(id,title,body,publishedAt,content,createdTime,displayStartsAt,displayEndsAt,
-                    expiresOn,isUpdate,published,enabled,seq,status,null,null);
+                    expiresOn,isUpdate,published,enabled,seq,status,null,null,1L);
         }
         public NoticeResponse(UUID id,String title,String body,Instant publishedAt,String content) {
             this(id,title,body,publishedAt,content,publishedAt,publishedAt,null,null,false,true,false,0,"paused");

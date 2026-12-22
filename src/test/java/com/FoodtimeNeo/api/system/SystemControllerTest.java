@@ -52,4 +52,13 @@ class SystemControllerTest {
         endpoint.perform(get("/api/v1/system/app-release"))
                 .andExpect(jsonPath("$.data.minVersionCode").value(24));
     }
+
+    @Test void escapedNewlinesInReleaseNotesNormalizeToActualLineBreaks()throws Exception {
+        MockMvc endpoint=MockMvcBuilders.standaloneSetup(new SystemController(new AppReleaseProperties(
+                43,"2.3.0α","https://example.test/app.apk",
+                "测试版，可选择稍后更新。\\n改善了私信体验。\\n添加了投票功能。",0))).build();
+        endpoint.perform(get("/api/v1/system/app-release"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.notes").value("测试版，可选择稍后更新。\n改善了私信体验。\n添加了投票功能。"));
+    }
 }
